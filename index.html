@@ -1,0 +1,831 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>قطية الجاخور</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1F5F57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="قطية الجاخور">
+<script>window.QATIYA_API='https://script.google.com/macros/s/AKfycbwnvaq89QDthHxWhCWXHs1J1K6KywgihKO8m0UxETTarO8_1vBuVdiUPLqjpzckEJU/exec';</script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<style>
+/* Layout: a cash-box ledger. Balance band on top, two tabs (members' shares / expenses), rows like a spreadsheet. */
+:root{
+  --bg:#F2F4F1; --surface:#FFFFFF; --surface-2:#E6EAE4; --ink:#1B2620; --muted:#5C6B62; --line:#D2D9D1;
+  --accent:#1F5F57; --accent-ink:#FFFFFF; --sand:#B88A44;
+  --ok:#2E7D4F; --ok-bg:#E1F1E6; --warn:#9A6410; --warn-bg:#FAEED5; --bad:#B23A2E; --bad-bg:#F8E1DE;
+  --display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121815; --surface:#1A221E; --surface-2:#232D28; --ink:#E6ECE7; --muted:#9FAEA5; --line:#33403A;
+  --accent:#6DB8AC; --accent-ink:#0D1714; --sand:#D6AE6A;
+  --ok:#7CC796; --ok-bg:#1C3326; --warn:#E3B062; --warn-bg:#3A2D14; --bad:#EC8C80; --bad-bg:#3D1F1B;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121815; --surface:#1A221E; --surface-2:#232D28; --ink:#E6ECE7; --muted:#9FAEA5; --line:#33403A;
+  --accent:#6DB8AC; --accent-ink:#0D1714; --sand:#D6AE6A;
+  --ok:#7CC796; --ok-bg:#1C3326; --warn:#E3B062; --warn-bg:#3A2D14; --bad:#EC8C80; --bad-bg:#3D1F1B;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6;direction:rtl}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.num,.money{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+
+.head{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.head .t{flex:1 1 100%;min-width:0}
+.tabs{overflow-x:auto;scrollbar-width:none}
+.tabs .tab{flex:0 0 auto;white-space:nowrap}
+.head small{display:block}
+.head h1{white-space:nowrap}
+.share{flex-wrap:wrap;max-width:100%}
+.head small{color:var(--muted);font-weight:500}
+.head h1{font-size:clamp(22px,4.5vw,30px);color:var(--accent)}
+.share{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;font-size:14px}
+.share b{font-family:var(--display)}
+
+.balance{margin-top:16px;background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:12px}
+.balance .k{font-size:13px;opacity:.85}
+.balance .v{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.3}
+.balance .main .v{font-size:32px}
+.balance .neg{color:#FFD2CB}
+:root[data-theme="dark"] .balance .neg{color:var(--bad)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .balance .neg{color:var(--bad)}}
+.bar-progress{grid-column:1/-1;height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.bar-progress i{display:block;height:100%;background:var(--accent-ink);opacity:.85;width:0}
+.bar-note{grid-column:1/-1;font-size:12.5px;opacity:.85;margin-top:-6px}
+@media (max-width:640px){.balance{grid-template-columns:1fr 1fr}.balance .main{grid-column:1/-1}}
+
+.tabs{display:flex;gap:6px;margin-top:18px}
+.tab{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 14px;cursor:pointer;font-weight:600;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 10px}
+.toolbar h2{font-size:20px;flex:1;min-width:140px}
+.btn{border:none;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.danger{background:var(--bad);color:#fff}
+.btn.sm{padding:4px 10px;font-size:13px}
+.input{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;min-width:0;width:100%}
+
+.tablebox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-family:var(--display);font-weight:600;font-size:12.5px;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tr.carry td{background:var(--ok-bg)}
+tfoot td{background:var(--surface-2);font-weight:700;font-family:var(--display);border-bottom:none}
+td.idx{color:var(--muted);width:36px}
+td.act{white-space:nowrap;width:1%}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--ok-bg);color:var(--ok)} .p-warn{background:var(--warn-bg);color:var(--warn)} .p-bad{background:var(--bad-bg);color:var(--bad)} .p-n{background:var(--surface-2);color:var(--muted)}
+.sub{color:var(--muted);font-size:12.5px}
+
+.empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:var(--r);padding:26px 18px;text-align:center;color:var(--muted)}
+.empty b{display:block;font-family:var(--display);color:var(--ink);font-size:17px;margin-bottom:4px}
+.pubbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-top:14px;background:var(--warn-bg);color:var(--warn);border-radius:var(--r);padding:10px 14px;font-weight:500}
+.pubbar.done{background:var(--ok-bg);color:var(--ok)}
+.notice{background:var(--warn-bg);color:var(--warn);border-radius:var(--r);padding:11px 14px;margin-top:14px;font-weight:500}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}
+.cat b{font-family:var(--display);margin-inline-start:6px}
+
+.sheet-back{position:fixed;inset:0;background:rgba(8,14,11,.45);display:grid;place-items:center;padding:16px;z-index:20}
+.sheet{background:var(--surface);border-radius:14px;width:min(520px,100%);max-height:90vh;overflow:auto;padding:20px;border:1px solid var(--line)}
+.sheet h2{font-size:19px;margin-bottom:14px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:13px;font-weight:600;color:var(--muted)}
+.field .hint{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.check{flex-direction:row;align-items:flex-start;gap:10px;background:var(--surface-2);border-radius:8px;padding:10px 12px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:none}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.mchk{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;cursor:pointer}
+.mchk input{accent-color:var(--accent);width:17px;height:17px}
+.cell{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.btn.pay{background:var(--ok-bg);color:var(--ok);border:1px solid transparent;padding:4px 10px;font-size:13px;white-space:nowrap}
+.btn.slot{background:transparent;color:var(--muted);border:1.5px dashed var(--line);padding:3px 10px;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn.slot:hover{border-color:var(--accent);color:var(--accent)}
+.btn.slot .box{width:14px;height:14px;border:1.5px solid currentColor;border-radius:3px;flex:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;z-index:30;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.toast button{background:none;border:none;color:var(--bg);font-weight:700;text-decoration:underline;cursor:pointer;flex:none}
+.err{color:var(--bad);font-size:13px;margin-top:8px}
+@media (max-width:480px){.fgrid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(8px);opacity:.6}}}
+</style>
+<template id="shell"><div class="wrap">
+  <header class="head">
+    <div class="t">
+      <small>صندوق القطية <span id="updated"></span></small>
+      <h1 id="camp-name">قطية الجاخور</h1>
+    </div>
+    <div class="share"><span id="share-line">–</span>
+      <button class="btn ghost sm" id="edit-settings" hidden="">تعديل</button>
+    </div>
+  </header>
+  <div id="pubbar" class="pubbar" hidden=""><span id="pubmsg"></span><button class="btn primary sm" id="pubbtn" type="button">نشر الحين</button></div>
+
+  <div id="claimbar" class="pubbar" hidden=""></div>
+  <section class="balance" aria-label="ملخص الصندوق">
+    <div class="main"><div class="k">المبلغ في الصندوق</div><div class="v money" id="b-left">–</div></div>
+    <div><div class="k">المدفوع</div><div class="v money" id="b-in">–</div></div>
+    <div><div class="k">المصروف</div><div class="v money" id="b-out">–</div></div>
+    <div><div class="k">باقي على الأفراد</div><div class="v money" id="b-due">–</div></div>
+    <div class="bar-progress"><i id="b-prog"></i></div>
+    <div class="bar-note" id="b-note"></div>
+  </section>
+
+  <div id="notice" class="notice" hidden=""></div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="members" aria-selected="true">الأفراد والقطيات</button>
+    <button class="tab" role="tab" data-tab="expenses" aria-selected="false">المصاريف</button>
+    <button class="tab" role="tab" data-tab="dinner" aria-selected="false">جدول العشاء</button>
+    <button class="tab" role="tab" data-tab="thu" aria-selected="false">الخميس</button>
+  </nav>
+  <main id="panel"></main>
+</div>
+</template>
+<div id="root"></div>
+<div id="sheet-root"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="application/json" id="snapshot">null</script>
+<script id="app">
+(function(){
+document.getElementById('root').append(document.getElementById('shell').content.cloneNode(true));
+const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='text')e.textContent=v;else e.setAttribute(k,v===true?'':v)}for(const k of kids.flat()){if(k==null||k===false)continue;e.append(k.nodeType?k:document.createTextNode(String(k)))}return e};
+const n=v=>{const x=parseFloat(String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',','.'));return isFinite(x)?x:0};
+const kd=v=>{const r=Math.round(v*1000)/1000;return r.toLocaleString('en-US',{minimumFractionDigits:r%1?3:0,maximumFractionDigits:3})};
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const fmtDate=d=>{if(!d)return'';const[y,m,dd]=d.split('-').map(Number);return dd+' '+MONTHS[m-1]};
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const CATS=['أكل وشرب','نقل وبنزين','إيجار ومكان','أدوات ومعدات','حطب وفحم','أخرى'];
+
+let db=null,canWrite=false,loaded={members:false,expenses:false,settings:false};
+const data={members:[],expenses:[],settings:{name:'قطية الجاخور',share:0,monthly:0,start:'',carry:0},dinner:{},thursdays:{}};
+let tab=location.hash==='#expenses'?'expenses':location.hash==='#dinner'?'dinner':location.hash==='#thu'?'thu':'members';
+const ui={q:''};
+const live={members:false,expenses:false,settings:false,dinner:false,thursdays:false};
+let SNAP=null;try{SNAP=JSON.parse(document.getElementById('snapshot').textContent)}catch(e){}
+if(SNAP&&SNAP.data){const D=SNAP.data;data.settings={name:'قطية الجاخور',share:0,monthly:0,start:'',carry:0,...D.settings};data.members=D.members||[];data.expenses=D.expenses||[];data.dinner=D.dinner||{};data.thursdays=D.thursdays||{};loaded.members=loaded.expenses=loaded.settings=true}
+let art=null,isEditor=false,syncTimer=null,syncing=false;
+let rawMembers=null,claims=[],claimsReady=false,memberMode=false;
+function mergeClaims(){if(!rawMembers)return;const by={};claims.forEach(c=>{(by[c.memberId]=by[c.memberId]||[]).push(c)});
+  data.members=rawMembers.map(m=>{const cs=by[m.id];if(!cs)return m;const o={...m,months:{...(m.months||{})},pending:cs};
+    cs.forEach(c=>{if(c.kind==='month'&&c.ym&&!(c.ym in o.months))o.months[c.ym]=n(c.amount);if(c.kind==='setup')o.paid=Math.max(n(o.paid),n(c.amount));if(c.kind==='special'&&c.ym){o.special={...(o.special||{})};if(!(c.ym in o.special))o.special[c.ym]=n(c.amount)}});return o});}
+const RESET=':root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}';
+function publicState(){
+  const st=data.settings;
+  const byId=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0;
+  return{settings:{name:st.name||'قطية الجاخور',share:n(st.share),monthly:n(st.monthly),start:st.start||'',carry:n(st.carry),special:n(st.special),specialStart:st.specialStart||'',incomes:incomes().map(x=>({label:x.label||'',amount:n(x.amount)}))},
+    members:[...data.members].sort(byId).map(m=>{const ms={};Object.keys(m.months||{}).sort().forEach(k=>ms[k]=n(m.months[k]));const sp={};Object.keys(m.special||{}).sort().forEach(k=>sp[k]=n(m.special[k]));return{id:m.id,name:m.name||'',shares:n(m.shares||1),exempt:!!m.exempt,noMonthly:!!m.noMonthly,customShare:m.customShare!=null&&m.customShare!==''?n(m.customShare):null,paid:n(m.paid),months:ms,special:sp}}),
+    expenses:[...data.expenses].sort(byId).map(e=>({id:e.id,item:e.item||'',amount:n(e.amount),date:e.date||'',category:e.category||'',note:e.note||''})),
+    dinner:Object.fromEntries(Object.keys(data.dinner).sort().map(k=>[k,{sweets:!!data.dinner[k].sweets,dinner:!!data.dinner[k].dinner,extras:Array.isArray(data.dinner[k].extras)?data.dinner[k].extras:[],notes:Array.isArray(data.dinner[k].notes)?data.dinner[k].notes:[],attendees:Array.isArray(data.dinner[k].attendees)?data.dinner[k].attendees:[],guests:Array.isArray(data.dinner[k].guests)?data.dinner[k].guests:[]}])),
+    thursdays:Object.fromEntries(Object.keys(data.thursdays).sort().map(k=>{const t=data.thursdays[k]||{};const pd={};Object.keys(t.paid||{}).sort().forEach(i=>{if(t.paid[i])pd[i]=true});return[k,{rent:n(t.rent),dinner:n(t.dinner),other:n(t.other),attendees:Array.isArray(t.attendees)?t.attendees:[],paid:pd,extras:Array.isArray(t.extras)?t.extras:[]}]}))};
+}
+function buildDoc(state){
+  const parts=[];for(const c of document.body.children){if(c.id==='root')break;parts.push(c.outerHTML)}
+  const json=JSON.stringify(state).replace(/</g,'\\u003c');
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+RESET+'</style></head><body>'+parts.join('\n')+'\n<div id="root"></div>\n<div id="sheet-root"></div>\n<div id="toast" class="toast" role="status" hidden></div>\n<script type="application/json" id="snapshot">'+json+'<\/script>\n<script id="app">'+document.getElementById('app').textContent+'<\/script>\n</body></html>';
+}
+function maybeSync(){
+  setUpdated();
+  const bar=document.getElementById('pubbar');if(!bar)return;
+  if(!isEditor||!art||!live.members||!live.expenses||!live.settings||!live.dinner||!live.thursdays){bar.hidden=true;return}
+  const same=SNAP&&JSON.stringify(SNAP.data)===JSON.stringify(publicState());
+  bar.hidden=false;bar.classList.toggle('done',!!same);
+  const d=SNAP&&SNAP.at?new Date(SNAP.at):null;
+  document.getElementById('pubmsg').textContent=same?'الكل يشوف آخر نسخة'+(d?' ('+d.getDate()+' '+MONTHS[d.getMonth()]+'، '+d.toLocaleTimeString('ar-KW',{hour:'numeric',minute:'2-digit'})+')':'')+'.':'فيه تحديثات جديدة، بتوصل للكل تلقائياً خلال ثواني…';
+  document.getElementById('pubbtn').hidden=!!same;
+  clearTimeout(syncTimer);if(!same)syncTimer=setTimeout(autoSync,6000);
+}
+/* auto-publish: once edits settle and no form is open, push the public copy by itself */
+function autoSync(){
+  if(!isEditor||!art||syncing)return;
+  if(document.querySelector('.sheet')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){syncTimer=setTimeout(autoSync,4000);return}
+  const same=SNAP&&JSON.stringify(SNAP.data)===JSON.stringify(publicState());if(same)return;
+  doSync();
+}
+async function doSync(){
+  if(syncing)return;
+  const b=document.getElementById('pubbtn');syncing=true;b.disabled=true;b.textContent='جارٍ النشر…';
+  try{await art.publish(buildDoc({at:Date.now(),data:publicState()}))}
+  catch(e){syncing=false;b.disabled=false;b.textContent='نشر الحين';if(e&&e.code==='conflict'){syncTimer=setTimeout(autoSync,8000);return}showNotice(e&&e.code==='conflict'?'تحدّثت الصفحة قبل شوي. اضغط الزر مرة ثانية.':'تعذّر النشر. حاول مرة ثانية.')}
+}
+document.getElementById('pubbtn').addEventListener('click',doSync);
+function setUpdated(t){
+  const u=document.getElementById('updated');if(!u)return;
+  if(t){u.textContent='· '+t;return}
+  if(SNAP&&SNAP.at){const d=new Date(SNAP.at);u.textContent='· آخر تحديث '+d.getDate()+' '+MONTHS[d.getMonth()]+'، '+d.toLocaleTimeString('ar-KW',{hour:'numeric',minute:'2-digit'})}else u.textContent='';
+}
+
+const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const curYM=()=>ym(new Date());
+const nextYM=x=>{const[y,m]=x.split('-').map(Number);return ym(new Date(y,m,1))};
+const ymLabel=x=>{const[y,m]=x.split('-').map(Number);return MONTHS[m-1]+(y!==new Date().getFullYear()?' '+y:'')};
+const monthly=()=>n(data.settings.monthly);
+const dueMonths=()=>{const st=data.settings.start;if(!st||!monthly())return[];const out=[],c=curYM();let x=st;while(x<=c&&out.length<240){out.push(x);x=nextYM(x)}return out};
+const mPaid=m=>Object.values(m.months||{}).reduce((s,v)=>s+n(v),0);
+const special=()=>n(data.settings.special);
+const specialMonths=()=>{const st=data.settings.specialStart;if(!st||!special())return[];const out=[],c=curYM();let x=st;while(x<=c&&out.length<240){out.push(x);x=nextYM(x)}return out};
+const sPaid=m=>Object.values(m.special||{}).reduce((s,v)=>s+n(v),0);
+const nextSpecial=m=>{const sp=m.special||{};const d=specialMonths().find(x=>!(x in sp));if(d)return d;let x=data.settings.specialStart||curYM();while(x in sp)x=nextYM(x);return x};
+const setupDue=m=>m.exempt?0:(m.customShare!=null&&m.customShare!==''?n(m.customShare):n(m.shares||1)*n(data.settings.share));
+const incomes=()=>Array.isArray(data.settings.incomes)?data.settings.incomes:[];
+const perMonth=m=>n(m.shares||1)*monthly();
+const expected=m=>(m.exempt?0:setupDue(m)+(m.noMonthly?0:dueMonths().reduce((t,x)=>t+(m.months&&x in m.months?n(m.months[x]):perMonth(m)),0)))+special()*specialMonths().length;
+const paidTotal=m=>n(m.paid)+mPaid(m)+sPaid(m);
+const nextUnpaid=m=>{const ms=m.months||{};const d=dueMonths().find(x=>!(x in ms));if(d)return d;let x=data.settings.start||curYM();while(x in ms)x=nextYM(x);return x};
+const totals=()=>{
+  const inn=n(data.settings.carry)+incomes().reduce((s,x)=>s+n(x.amount),0)+data.members.reduce((s,m)=>s+paidTotal(m),0);
+  const out=data.expenses.reduce((s,e)=>s+n(e.amount),0);
+  const exp=data.members.reduce((s,m)=>s+expected(m),0);
+  const due=data.members.reduce((s,m)=>s+Math.max(0,expected(m)-paidTotal(m)),0);
+  const shares=data.members.reduce((s,m)=>s+(m.exempt?0:n(m.shares||1)),0);
+  const exempt=data.members.filter(m=>m.exempt).length;
+  const c=curYM(),active=monthly()&&data.settings.start&&data.settings.start<=c;
+  const payers=data.members.filter(m=>!m.exempt&&!m.noMonthly);
+  const thisMonth=active?payers.filter(m=>m.months&&c in m.months).length:null;
+  return{inn,out,left:inn-out,exp,due,shares,exempt,thisMonth,payers:payers.length};
+};
+
+function renderHead(){
+  document.getElementById('camp-name').textContent=data.settings.name||'قطية الجاخور';
+  document.getElementById('share-line').textContent=(data.settings.share?'إيجار الجاخور '+kd(n(data.settings.share))+' د.ك':'الإيجار —')+(monthly()?' · الشهري '+kd(monthly())+' د.ك':'')+(special()?' · العزيمة '+kd(special())+' د.ك':'');
+  const t=totals(),ready=loaded.members&&loaded.expenses;
+  const set=(id,v)=>document.getElementById(id).textContent=ready?kd(v):'–';
+  set('b-left',t.left);set('b-in',t.inn);set('b-out',t.out);set('b-due',t.due);
+  document.getElementById('b-left').classList.toggle('neg',t.left<0);
+  const pct=t.inn>0?Math.min(100,t.out/t.inn*100):0;
+  document.getElementById('b-prog').style.width=pct+'%';
+  document.getElementById('b-note').textContent=ready?(t.inn>0?'صُرف '+Math.round(pct)+'٪ من المدفوع':'')+(data.members.length?' · '+data.members.length+' فرد، '+t.shares+' قطية'+(t.exempt?'، '+t.exempt+' معفي':''):'')+(t.thisMonth!=null?' · '+ymLabel(curYM())+': دفع '+t.thisMonth+' من '+t.payers:''):'';
+  document.getElementById('edit-settings').hidden=!canWrite;
+}
+function render(){
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  renderHead();renderClaims();
+  document.getElementById('panel').replaceChildren(tab==='members'?rMembers():tab==='dinner'?rDinner():tab==='thu'?rThu():rExpenses());
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;try{history.replaceState(null,'','#'+tab)}catch(e){}render()});
+document.getElementById('edit-settings').onclick=()=>openSettings();
+
+function actions(kind,row){
+  if(!canWrite)return null;
+  const del=el('button',{class:'btn ghost sm',onclick:()=>{
+    if(del.dataset.armed){remove(kind,row.id);return}
+    del.dataset.armed='1';del.textContent='تأكيد';del.className='btn danger sm';
+    setTimeout(()=>{if(del.isConnected){delete del.dataset.armed;del.textContent='حذف';del.className='btn ghost sm'}},4000)}},'حذف');
+  return el('span',{style:'display:inline-flex;gap:6px'},el('button',{class:'btn ghost sm',onclick:()=>(kind==='members'?openMember:openExpense)(row)},'تعديل'),del);
+}
+
+function rMembers(){
+  let rows=[...data.members].sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  const q=ui.q.trim();if(q)rows=rows.filter(m=>(m.name||'').includes(q));
+  const search=el('input',{class:'input',id:'m-search',type:'search',placeholder:'ابحث عن اسمك',value:ui.q,style:'max-width:220px',oninput:e=>{ui.q=e.target.value;const pos=e.target.selectionStart;render();const x=document.getElementById('m-search');x.focus();try{x.setSelectionRange(pos,pos)}catch(_){}}});
+  const box=el('div',{},el('div',{class:'toolbar'},el('h2',{text:'الأفراد والقطيات'}),search,canWrite?el('button',{class:'btn ghost',onclick:()=>openIncome(-1)},'إضافة مبلغ للصندوق'):null,canWrite?el('button',{class:'btn primary',onclick:()=>openMember()},'إضافة فرد'):null));
+  if(!loaded.members)return box.append(el('div',{class:'empty'},'جارٍ التحميل…')),box;
+  if(!canWrite)box.append(el('div',{class:'notice',style:'margin:0 0 10px'},'دوّر اسمك واضغط «دفعت ✓»، ويوصل لعيسى يأكده.'));
+  if(canWrite&&(!n(data.settings.share)||!monthly()))box.append(el('div',{class:'notice',style:'margin:0 0 10px'},'حدّد قيمة الإيجار والقطية الشهرية من زر «تعديل» فوق عشان ينحسب المطلوب من كل فرد.'));
+  if(q&&!rows.length&&data.members.length)return box.append(el('div',{class:'empty'},el('b',{text:'ما لقيت هالاسم'}),'جرّب تكتب جزء من الاسم.')),box;
+  if(!rows.length)return box.append(el('div',{class:'empty'},el('b',{text:'ما فيه أفراد بعد'}),'أضف كل واحد مع عدد قطياته (مثلاً لو دافع عنه وعن ولده = قطيتين).')),box;
+  const t=totals(),due=dueMonths();
+  box.append(el('div',{class:'tablebox'},el('table',{},
+    el('thead',{},el('tr',{},['#','الاسم','الإيجار','الشهري',...(special()?['العزيمة']:[]),'المطلوب','المدفوع','الحالة',''].map(h=>el('th',{text:h})))),
+    el('tbody',{},n(data.settings.carry)&&!q?el('tr',{class:'carry'},el('td',{class:'idx',text:'★'}),el('td',{},el('b',{text:'متبقي من قطية السنة الماضية'})),el('td',{text:'—'}),el('td',{text:'—'}),el('td',{text:'—'}),special()&&el('td',{text:'—'}),el('td',{class:'money',text:kd(n(data.settings.carry))}),el('td',{},el('span',{class:'pill p-ok',text:'رصيد'})),el('td',{class:'act'},canWrite?el('button',{class:'btn ghost sm',onclick:()=>openSettings()},'تعديل'):null)):null,
+    q?null:incomes().map((x,i)=>el('tr',{class:'carry'},el('td',{class:'idx',text:'★'}),el('td',{},el('b',{text:x.label||'مبلغ'})),el('td',{text:'—'}),el('td',{text:'—'}),el('td',{text:'—'}),special()&&el('td',{text:'—'}),el('td',{class:'money',text:kd(n(x.amount))}),el('td',{},el('span',{class:'pill p-ok',text:'رصيد'})),el('td',{class:'act'},canWrite?el('button',{class:'btn ghost sm',onclick:()=>openIncome(i)},'تعديل'):null))),rows.map((m,i)=>{
+      const ex=expected(m),pd=paidTotal(m),rest=ex-pd,sd=setupDue(m);
+      const st=m.exempt&&!ex?el('span',{class:'pill p-n',text:'معفي'}):!ex&&!pd?el('span',{class:'pill p-n',text:'—'}):rest<=0?el('span',{class:'pill p-ok',text:rest<0?'مقدّم '+kd(-rest):'مسدد'}):pd>0?el('span',{class:'pill p-warn',text:'باقي '+kd(rest)}):el('span',{class:'pill p-bad',text:'ما دفع'});
+      let setup;
+      if(m.exempt)setup='—';
+      else if(sd&&n(m.paid)>=sd)setup=el('span',{class:'pill p-ok',text:'مدفوعة'});
+      else if(sd)setup=el('span',{class:'cell'},n(m.paid)>0?el('span',{class:'pill p-warn',text:'باقي '+kd(sd-n(m.paid))}):null,canWrite?el('button',{class:'btn pay',onclick:()=>paySetup(m)},'+'+kd(sd-n(m.paid))):(!canWrite?wa(m,'setup'):(!n(m.paid)?el('span',{class:'pill p-bad',text:'ما دفع'}):null)));
+      else setup=el('span',{class:'money',text:kd(n(m.paid))});
+      let mon=m.noMonthly&&!m.exempt?el('span',{class:'pill p-n',text:'معفي من الشهري'}):'—';
+      if(!m.exempt&&!m.noMonthly&&monthly()){
+        const ms=m.months||{},paidDue=due.filter(x=>x in ms).length,nx=nextUnpaid(m);
+        mon=el('span',{class:'cell'},
+          due.length?el('span',{class:'pill '+(paidDue>=due.length?'p-ok':paidDue?'p-warn':'p-bad'),text:paidDue+'/'+due.length}):null,
+          canWrite?el('button',{class:'btn slot','aria-label':'تسجيل دفعة شهر '+ymLabel(nx)+' ('+kd(perMonth(m))+' د.ك)',onclick:()=>payMonth(m,nx)},el('span',{class:'box'}),ymLabel(nx)):(!canWrite?wa(m,'month',nx):null));
+      }
+      const sub=[n(m.shares||1)>1&&!m.exempt?n(m.shares)+' قطيات':'',canWrite?m.note||'':'',isEditor&&m.pending?'🔔 سجّل دفعه بنفسه':''].filter(Boolean).join(' · ');
+      return el('tr',{},el('td',{class:'idx num',text:i+1}),
+        el('td',{},el('b',{text:m.name}),sub?el('div',{class:'sub',text:sub}):null),
+        el('td',{},setup),el('td',{},mon),special()&&el('td',{},(()=>{const sp=m.special||{},sm=specialMonths(),pd2=sm.filter(x=>x in sp).length,nx2=nextSpecial(m);
+          return el('span',{class:'cell'},sm.length?el('span',{class:'pill '+(pd2>=sm.length?'p-ok':pd2?'p-warn':'p-bad'),text:pd2+'/'+sm.length}):null,
+            canWrite?el('button',{class:'btn slot',onclick:()=>paySpecial(m,nx2)},el('span',{class:'box'}),ymLabel(nx2)):wa(m,'special',nx2))})()),
+        el('td',{class:'money',text:kd(ex)}),el('td',{class:'money',text:kd(pd)}),
+        el('td',{},st),el('td',{class:'act'},actions('members',m)));
+    })),
+    el('tfoot',{},el('tr',{},el('td',{}),el('td',{text:'المجموع'}),el('td',{}),el('td',{},t.thisMonth!=null?el('span',{class:'sub',text:ymLabel(curYM())+': '+t.thisMonth+'/'+t.payers}):null),special()&&el('td',{}),el('td',{class:'money',text:kd(t.exp)}),el('td',{class:'money',text:kd(t.inn)}),el('td',{colspan:2},t.due>0?el('span',{class:'pill p-warn',text:'باقي '+kd(t.due)}):null))))));
+  return box;
+}
+let toastTimer=null;
+function toast(msg,undo){
+  const tEl=document.getElementById('toast');tEl.replaceChildren(...[el('span',{text:msg}),undo?el('button',{onclick:()=>{tEl.hidden=true;undo()}},'تراجع'):null].filter(Boolean));
+  tEl.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>tEl.hidden=true,6000);
+}
+async function payMonth(m,x){
+  const amt=perMonth(m),months={...(m.months||{}),[x]:amt};
+  if(await save('members',{...strip(m),months},m.id))
+    toast('انضاف '+kd(amt)+' د.ك لـ'+m.name+' عن '+ymLabel(x),async()=>{const cur=data.members.find(r=>r.id===m.id);if(!cur)return;const ms={...(cur.months||{})};delete ms[x];await save('members',{...strip(cur),months:ms},m.id)});
+}
+async function paySpecial(m,x){
+  const amt=special(),sp={...(m.special||{}),[x]:amt};
+  if(await save('members',{...strip(m),special:sp},m.id))
+    toast('انضافت عزيمة '+ymLabel(x)+' لـ'+m.name+' ('+kd(amt)+' د.ك)',async()=>{const cur=data.members.find(r=>r.id===m.id);if(!cur)return;const s2={...(cur.special||{})};delete s2[x];await save('members',{...strip(cur),special:s2},m.id)});
+}
+async function paySetup(m){
+  const before=n(m.paid),sd=setupDue(m);
+  if(await save('members',{...strip(m),paid:sd},m.id))
+    toast('انسجل إيجار '+m.name+' ('+kd(sd)+' د.ك)',async()=>{const cur=data.members.find(r=>r.id===m.id);if(cur)await save('members',{...strip(cur),paid:before},m.id)});
+}
+
+const WA='96566663795';
+function wa(m,kind,x){
+  return el('button',{class:'btn pay',type:'button',onclick:()=>claim(m,kind,x)},kind==='setup'?'دفعت الإيجار ✓':kind==='special'?'دفعت العزيمة ✓':'دفعت '+ymLabel(x)+' ✓');
+}
+const claimLabel=c=>c.kind==='setup'?'الإيجار':c.kind==='special'?'العزيمة '+ymLabel(c.ym):c.kind==='thu'?'حصته من '+thuLabel(c.ym):'شهر '+ymLabel(c.ym);
+function claim(m,kind,x,thuAmt){
+  const amt=kind==='setup'?setupDue(m):kind==='special'?special():kind==='thu'?n(thuAmt):perMonth(m);
+  const shown=kind==='setup'?setupDue(m)-n(m.paid):amt;
+  const label=kind==='setup'?'الإيجار':kind==='special'?'العزيمة لشهر '+ymLabel(x):kind==='thu'?'حصتك من '+thuLabel(x):'قطية شهر '+ymLabel(x);
+  sheet('تأكيد الدفع',[el('p',{class:'field full',style:'font-size:17px;margin:0;line-height:1.8'},'أنت '+m.name+' ودفعت '+label+(shown?' ('+kd(shown)+' د.ك)':'')+'؟')],async()=>{
+    const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    try{await db.collection('claims').doc(id).set({memberId:m.id,kind,ym:x||'',amount:amt,at:Date.now()})}
+    catch(e){return 'ما قدرنا نسجّل دفعك، حاول مرة ثانية.'}
+    setTimeout(()=>toast('انسجل ✓ وبيوصل لعيسى يأكده'),60);
+    return null});
+}
+function renderClaims(){
+  const b=document.getElementById('claimbar');if(!b)return;
+  if(!isEditor||!claims.length){b.hidden=true;return}
+  b.hidden=false;
+  const list=[...claims].sort((a,c)=>(c.at||0)-(a.at||0));
+  b.replaceChildren(el('div',{style:'flex:1;min-width:200px'},el('b',{text:'🔔 '+list.length+(list.length===1?' دفعة جديدة':' دفعات جديدة')+' سجّلها الأعضاء'}),
+    list.map(c=>{const m=(rawMembers||data.members).find(x=>x.id===c.memberId);const d=new Date(c.at||Date.now());
+      return el('div',{style:'display:flex;gap:8px;align-items:center;margin-top:4px;font-size:13.5px'},
+        el('span',{style:'flex:1'},memName(c.memberId)+' · '+claimLabel(c)+' · '+kd(n(c.amount))+' د.ك · '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.toLocaleTimeString('ar-KW',{hour:'numeric',minute:'2-digit'})),
+        el('button',{class:'btn ghost sm',onclick:()=>rejectClaim(c)},'رفض'))})),
+    el('button',{class:'btn primary sm',onclick:approveAll},'تم الاطلاع ✓'));
+}
+async function rejectClaim(c){try{await db.collection('claims').doc(c.id).delete();toast('انشالت الدفعة')}catch(e){showNotice('تعذّر الحذف.')}}
+async function approveAll(){
+  for(const c of [...claims]){
+    try{
+      if(c.kind==='thu'){if(data.thursdays[c.ym])await saveThu(c.ym,{$add:{attendees:[c.memberId]},$paid:{[c.memberId]:true}})}
+      else{const m=data.members.find(x=>x.id===c.memberId);if(m)await db.collection('members').doc(m.id).set({...strip(m),updatedAt:Date.now()})}
+      await db.collection('claims').doc(c.id).delete()}
+    catch(e){showNotice('تعذّر الاعتماد، حاول مرة ثانية.');return}}
+  toast('تم ✓ الدفعات صارت ثابتة');
+}
+function notifyClaim(c){
+  const m=(rawMembers||[]).find(x=>x.id===c.memberId);
+  const t=memName(c.memberId)+' سجّل إنه دفع '+claimLabel(c);
+  toast('🔔 '+t);
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('قطية الجاخور',{body:t})}catch(e){}
+}
+const GROUPS=[
+ ['عيسى الراشد','إبراهيم الهاشمي','محمود الجمعة','محمد التمار','عامر المطيري'],
+ ['فيصل الجمعة','أحمد الراشد','عبداللطيف اليعقوب','راشد الدليمي','خليفة القصار'],
+ ['طارق الراشد','عبدالله الدليمي','عثمان اليعقوب','صالح السماعيل','عبدالله الراشد'],
+ ['أحمد أشكناني','مشعل الرفاعي','خالد الجمعة','سعود المحارب','راشد الراشد','أنس بوغيث'],
+ ['علي الراشد','حمد الدليمي','تركي التركي','سعود التركي','حسين الراشد','عامر العجمي']];
+const GN=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة'];
+const GC=['#1E8A5A','#2F6FD0','#C9771A','#8A4FC7','#C7433A','#138A9A'];
+const gbg=i=>GC[i]+'1F';
+const DINNERS=(()=>{const out=[];let d=new Date(2026,11,1);const end=new Date(2027,1,2);let i=0;
+  while(d<=end){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');out.push({k,g:i%GROUPS.length,d:new Date(d)});i++;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7)}return out})();
+const dLabel=x=>'الثلاثاء '+x.d.getDate()+' '+MONTHS[x.d.getMonth()]+(x.d.getFullYear()!==2026?' '+x.d.getFullYear():'');
+function waDinner(x,what){
+  if(what==='note')return null;
+  const lbl=what==='sweets'?'تم ترتيب الحلو والمعجنات':'تم ترتيب العشاء';
+  return el('button',{class:'btn pay sm',type:'button',onclick:()=>sheet('تأكيد',[el('p',{class:'field full',style:'font-size:17px;margin:0'},lbl+' لـ'+dLabel(x)+'؟')],async()=>{try{await memberCall({op:'flag',col:'dinner',id:x.k,field:what});setTimeout(()=>toast('تم ✓'),60);return null}catch(e){return 'تعذّر الحفظ، حاول مرة ثانية.'}})},lbl);
+}
+const PAGE_URL='https://claude.ai/artifact/UFbZedkTvWQsyt8XPGUNCz';
+const toHex=v=>Array.from(new TextEncoder().encode(v)).map(b=>b.toString(16).padStart(2,'0')).join('');
+const fromHex=h=>{try{return new TextDecoder().decode(new Uint8Array((h.match(/../g)||[]).map(b=>parseInt(b,16))))}catch(e){return''}};
+const arr=v=>Array.isArray(v)?v:[];
+async function freshDoc(c,k,local){try{const ref=db.collection(c).doc(k);if(!ref||typeof ref.get!=='function')return local;const r=await ref.get();if(!r)return local;
+  if(typeof r.data==='function')return r.exists===false?{}:(r.data()||{});if('exists' in r&&!r.exists)return{};return r}catch(e){return local}}
+function applyOps(cur,patch){const o={...cur};const{$add,$remove,$toggle,$paid,...rest}=patch;
+  if($add)for(const f in $add){const a=arr(o[f]).slice();$add[f].forEach(v=>{if(!a.includes(v))a.push(v)});o[f]=a}
+  if($remove)for(const f in $remove){const a=arr(o[f]).slice();$remove[f].forEach(v=>{const q=a.indexOf(v);if(q>=0)a.splice(q,1)});o[f]=a}
+  if($toggle)$toggle.forEach(f=>{o[f]=!o[f]});
+  if($paid)o.paid={...(o.paid||{}),...$paid};
+  return{...o,...rest}}
+async function saveDinner(x,patch){const v=applyOps(await freshDoc('dinner',x.k,data.dinner[x.k]||{}),patch);
+  try{await db.collection('dinner').doc(x.k).set({sweets:!!v.sweets,dinner:!!v.dinner,extras:arr(v.extras),notes:arr(v.notes),attendees:arr(v.attendees),guests:arr(v.guests)});return true}
+  catch(e){showNotice('تعذّر الحفظ.');return false}}
+async function toggleDinner(x,f){await saveDinner(x,{$toggle:[f]})}
+const KINDS={
+  extras:{code:'x',title:'🧁 أحد بيجيب شي زيادة؟',icon:'➕ ',phOwner:'مثال: كنافة – طارق',phMember:'وش بتجيب زيادة؟ مثال: كنافة',msg:'بجيب معاي ',ask:'وش بيجيبون؟ (تقدر تضيف الاسم، مثلاً: كنافة – طارق)',sheet:'إضافة لعشاء '},
+  notes:{code:'n',title:'📝 ملاحظة / نحتاج شي',icon:'📝 ',phOwner:'مثال: نحتاج فحم',phMember:'اكتب ملاحظتك، مثال: نحتاج فحم',msg:'ملاحظة: ',ask:'الملاحظة',sheet:'ملاحظة لعشاء '}};
+function attendBox(x,st){
+  const att=arr(st.attendees),gs=arr(st.guests),total=att.length+gs.length,code=x.k.replace(/-/g,'');
+  const people=allPeople();
+  const chip=(txt,onDel,guest)=>el('span',{class:'pill',style:'background:'+(guest?'#B8860B22':'var(--ok-bg)')+';color:var(--ink);font-size:15.5px;padding:5px 12px;display:inline-flex;gap:8px;align-items:center;white-space:normal'},txt,
+      canWrite?el('button',{type:'button',style:'border:none;background:none;cursor:pointer;color:var(--bad);font-size:18px;line-height:1;padding:0','aria-label':'حذف',onclick:onDel}):null);
+  const fixChip=c=>{const b=c.querySelector('button');if(b)b.textContent='×';return c};
+  const chips=total?el('div',{style:'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px'},
+      att.map(id=>fixChip(chip('✓ '+memName(id),()=>saveDinner(x,{$remove:{attendees:[id]}})))),
+      gs.map((g,j)=>fixChip(chip('🌟 ضيف: '+g,()=>saveDinner(x,{$remove:{guests:[g]}}),true)))):el('div',{class:'sub',style:'margin-top:6px;font-size:15px'},'ما أحد سجّل حضور للحين.');
+  const sel=el('select',{class:'input',style:'flex:1;min-width:150px;font-size:15.5px'},el('option',{value:''},canWrite?'إضافة حاضر…':'اختار اسمك…'),people.filter(m=>canWrite?!att.includes(m.id):true).map(m=>el('option',{value:m.id},m.name)));
+  const gIn=el('input',{class:'input',type:'text',maxlength:'60',placeholder:canWrite?'اسم الضيف، مثال: أبو فهد':'معك ضيف؟ اكتب اسمه',style:'flex:1;min-width:140px;font-size:15.5px'});
+  let row1,row2;
+  if(canWrite){
+    row1=el('div',{style:'display:flex;gap:6px;margin-top:10px'},sel,el('button',{type:'button',class:'btn primary sm',onclick:()=>{const v=sel.value;if(v&&!att.includes(v))saveDinner(x,{$add:{attendees:[v]}})}},'إضافة'));
+    row2=el('div',{style:'display:flex;gap:6px;margin-top:8px'},gIn,el('button',{type:'button',class:'btn primary sm',onclick:()=>{const v=gIn.value.trim();if(v)saveDinner(x,{$add:{guests:[v]}})}},'إضافة ضيف'));
+  }else{
+    const go=el('button',{type:'button',class:'btn primary sm',style:'white-space:nowrap'},'بحضر ✓');
+    go.onclick=()=>{const id=sel.value;if(!id){toast('اختار اسمك أول');return}if(att.includes(id)){toast('أنت مسجّل ✓');return}memberOp({op:'join',col:'dinner',id:x.k,field:'attendees',value:id},'انسجل حضورك ✓')};
+    row1=el('div',{style:'display:flex;gap:6px;margin-top:10px;align-items:center'},sel,go);
+    const gs2=el('button',{type:'button',class:'btn ghost sm',style:'white-space:nowrap'},'إضافة الضيف');
+    gs2.onclick=()=>{const v=gIn.value.trim();if(v)memberOp({op:'join',col:'dinner',id:x.k,field:'guests',value:v},'انضاف الضيف ✓')};
+    row2=el('div',{style:'display:flex;gap:6px;margin-top:8px;align-items:center'},gIn,gs2);
+  }
+  return el('div',{style:'margin-top:12px;border-top:1px dashed var(--line);padding-top:10px'},
+    el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px'},
+      el('span',{style:'font-size:16px;font-weight:700;color:var(--ink)'},'👥 الحاضرين'),
+      el('span',{class:'pill',style:'background:var(--accent);color:var(--accent-ink);font-size:15px;padding:3px 12px',text:'العدد: '+total+(gs.length?' (منهم '+gs.length+' ضيف)':'')})),
+    chips,row1,row2);
+}
+function itemsBox(x,st,kind){
+  const K=KINDS[kind],list=arr(st[kind]);
+  const chips=list.length?el('div',{style:'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px'},list.map((t,j)=>el('span',{class:'pill',style:'background:var(--surface-2);color:var(--ink);font-size:15.5px;padding:5px 12px;display:inline-flex;gap:8px;align-items:center;white-space:normal'},K.icon+t,
+      canWrite?el('button',{type:'button',style:'border:none;background:none;cursor:pointer;color:var(--bad);font-size:18px;line-height:1;padding:0','aria-label':'حذف',onclick:()=>saveDinner(x,{$remove:{[kind]:[t]}})},'×'):null))):null;
+  const box=el('input',{class:'input',type:'text',maxlength:'80',placeholder:canWrite?K.phOwner:K.phMember,style:'flex:1;min-width:140px;font-size:15.5px'});
+  let act;
+  if(canWrite){act=el('button',{type:'button',class:'btn primary sm',onclick:()=>{const v=box.value.trim();if(v)saveDinner(x,{$add:{[kind]:[v]}})}},'إضافة')}
+  else{act=el('button',{type:'button',class:'btn primary sm'},'إضافة');act.onclick=()=>{const v=box.value.trim();if(v)memberOp({op:'join',col:'dinner',id:x.k,field:kind,value:v},'انضاف ✓')}}
+  return el('div',{style:'margin-top:12px;border-top:1px dashed var(--line);padding-top:10px'},
+    el('div',{style:'font-size:15px;font-weight:600;color:var(--muted)',text:K.title}),chips,
+    el('div',{style:'display:flex;gap:6px;margin-top:8px;align-items:center'},box,act));
+}
+let lastAddHash='';
+function handleAddHash(){
+  const ma=/^#([ag])-(\d{8})-([A-Za-z0-9]+)$/.exec(location.hash||'');
+  if(ma){
+    if(ma[0]===lastAddHash||!db||!live.dinner||!live.members)return;
+    lastAddHash=ma[0];try{history.replaceState(null,'','#dinner')}catch(e){}
+    if(!isEditor)return;
+    const k=ma[2].slice(0,4)+'-'+ma[2].slice(4,6)+'-'+ma[2].slice(6,8),x=DINNERS.find(d=>d.k===k);
+    if(!x){showNotice('الرابط ما يطابق أي ثلاثاء بالجدول.');return}
+    tab='dinner';render();
+    const cur=data.dinner[k]||{},att=arr(cur.attendees),gs=arr(cur.guests);
+    if(ma[1]==='a'){
+      const m=allPeople().find(p=>p.id===ma[3]);
+      if(!m){showNotice('ما لقيت هالاسم.');return}
+      if(att.includes(m.id)){toast(m.name+' مسجّل من قبل');return}
+      sheet('تسجيل حضور',[el('p',{class:'field full',style:'font-size:17px;margin:0;line-height:1.8'},'إضافة '+m.name+' لحضور عشاء '+dLabel(x)+'؟')],async()=>await saveDinner(x,{$add:{attendees:[m.id]}})?null:'تعذّر الحفظ.');
+    }else{
+      if(!/^[0-9a-f]+$/.test(ma[3]))return;
+      const g=fromHex(ma[3]).trim().slice(0,60);if(!g)return;
+      const val=inp('add-guest',g);
+      sheet('إضافة ضيف لعشاء '+dLabel(x),[fld('add-guest','اسم الضيف (تقدر تضيف مين جايبه)',val,true)],async()=>{const v=val.value.trim();if(!v)return'اكتب الاسم.';return await saveDinner(x,{$add:{guests:[v]}})?null:'تعذّر الحفظ.'});
+    }
+    return;
+  }
+  const my=/^#y-(\d{8})-([0-9a-f]+)$/.exec(location.hash||'');
+  if(my){
+    if(my[0]===lastAddHash||!db||!live.thursdays)return;
+    lastAddHash=my[0];try{history.replaceState(null,'','#thu')}catch(e){}
+    if(!isEditor)return;
+    const k=my[1].slice(0,4)+'-'+my[1].slice(4,6)+'-'+my[1].slice(6,8),t=data.thursdays[k],item=fromHex(my[2]).trim().slice(0,80);
+    if(!t||!item){showNotice('الرابط ما يطابق أي خميس بالصفحة.');return}
+    tab='thu';render();
+    const val=inp('add-thu-item',item);
+    sheet('إضافة لـ'+thuLabel(k),[fld('add-thu-item','وش بيجيبون؟ (تقدر تضيف الاسم، مثلاً: معجنات – طارق)',val,true)],async()=>{
+      const v=val.value.trim();if(!v)return'اكتب شي.';
+      const cur=data.thursdays[k]||{};
+      if(await saveThu(k,{$add:{extras:[v]}})){setTimeout(()=>toast('انضاف «'+v+'» ✓'),60);return null}
+      return'تعذّر الحفظ.'});
+    return;
+  }
+  const mt=/^#([tp])-(\d{8})-([A-Za-z0-9]+)$/.exec(location.hash||'');
+  if(mt){
+    if(mt[0]===lastAddHash||!db||!live.thursdays||!live.members)return;
+    lastAddHash=mt[0];try{history.replaceState(null,'','#thu')}catch(e){}
+    if(!isEditor)return;
+    const k=mt[2].slice(0,4)+'-'+mt[2].slice(4,6)+'-'+mt[2].slice(6,8),t=data.thursdays[k],m=allPeople().find(x=>x.id===mt[3]);
+    if(!t||!m){showNotice('الرابط ما يطابق أي خميس بالصفحة.');return}
+    tab='thu';render();
+    const att=arr(t.attendees),paid=t.paid||{};
+    const P=txt=>el('p',{class:'field full',style:'font-size:17px;margin:0;line-height:1.8'},txt);
+    if(mt[1]==='t'){
+      if(att.includes(m.id)){toast(m.name+' مسجّل من قبل');return}
+      sheet('تسجيل حضور',[P('إضافة '+m.name+' لحضور '+thuLabel(k)+'؟')],async()=>await saveThu(k,{$add:{attendees:[m.id]}})?null:'تعذّر الحفظ.');
+    }else{
+      const sh=thuShare({...t,attendees:att.includes(m.id)?att:[...att,m.id]});
+      sheet('تسجيل دفع',[P('تسجيل إن '+m.name+' دفع حصته من '+thuLabel(k)+(sh?' ('+kd(sh)+' د.ك)':'')+'؟')],async()=>await saveThu(k,{$add:{attendees:[m.id]},$paid:{[m.id]:true}})?null:'تعذّر الحفظ.');
+    }
+    return;
+  }
+  const m=/^#([xn])-(\d{8})-([0-9a-f]+)$/.exec(location.hash||'');if(!m||m[0]===lastAddHash)return;
+  if(!db||!live.dinner)return;
+  lastAddHash=m[0];
+  const clear=()=>{try{history.replaceState(null,'','#dinner')}catch(e){}};
+  if(!isEditor){clear();return}
+  const kind=m[1]==='x'?'extras':'notes',K=KINDS[kind];
+  const k=m[2].slice(0,4)+'-'+m[2].slice(4,6)+'-'+m[2].slice(6,8);
+  const x=DINNERS.find(d=>d.k===k),item=fromHex(m[3]).trim().slice(0,80);
+  clear();
+  if(!x||!item){showNotice('الرابط ما يطابق أي ثلاثاء بالجدول.');return}
+  tab='dinner';render();
+  const val=inp('add-item',item);
+  sheet(K.sheet+dLabel(x),[fld('add-item',K.ask,val,true)],async()=>{
+    const v=val.value.trim();if(!v)return'اكتب شي.';
+    const cur=data.dinner[x.k]||{};
+    if(await saveDinner(x,{$add:{[kind]:[v]}})){setTimeout(()=>toast('انضاف «'+v+'» ✓'),60);return null}
+    return'تعذّر الحفظ، حاول مرة ثانية.'});
+}
+window.addEventListener('hashchange',handleAddHash);
+function rDinner(){
+  const t0=new Date();t0.setHours(0,0,0,0);
+  const next=DINNERS.find(x=>x.d>=t0);
+  const box=el('div',{},el('div',{class:'toolbar'},el('h2',{text:'جدول العشاء – كل ثلاثاء'})));
+  if(!canWrite)box.append(el('div',{class:'notice',style:'margin:0 0 10px'},'إذا رتّبتوا الحلو أو العشاء اضغطوا الزر، وكل واحد يسجّل حضوره تحت الثلاثاء.'));
+  box.append(el('div',{style:'display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:16px'},GROUPS.map((g,i)=>
+    el('div',{style:'background:var(--surface);border:2px solid '+GC[i]+';border-radius:14px;overflow:hidden'},
+      el('div',{style:'background:'+GC[i]+';color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center'},
+        el('b',{style:'font-family:var(--display);font-size:19px',text:'المجموعة '+GN[i]}),
+        el('span',{style:'font-size:15px;opacity:.9',text:g.length+' أشخاص'})),
+      el('div',{style:'padding:8px 14px 10px'},g.map((nm,j)=>el('div',{style:'font-size:18px;font-weight:600;padding:6px 0;color:var(--ink);'+(j?'border-top:1px solid var(--line)':'')},nm)))))));
+  DINNERS.filter(x=>x.d>=t0).forEach(x=>{
+    const st=data.dinner[x.k]||{},past=x.d<t0,isNext=next&&x.k===next.k;
+    if(x.feast){const FC='#B8860B';
+      box.append(el('div',{class:'tablebox',style:'padding:14px 16px;margin-bottom:12px;border-right:7px solid '+FC+';background:#B8860B14'+(past?';opacity:.55':'')+(isNext?';box-shadow:0 0 0 3px '+FC+'55':'')},
+        el('div',{style:'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center'},
+          el('b',{style:'font-family:var(--display);font-size:19px'},dLabel(x)+(isNext?' · الجاية':'')),
+          el('span',{class:'pill',style:'background:'+FC+';color:#fff;font-size:15px;padding:3px 12px',text:'🎉 عزيمة عامة'})),
+        el('div',{style:'margin:8px 0 12px;font-size:17px;font-weight:500;color:var(--ink)'},'عزيمة الشهر للجميع'+(special()?' · من قطية العزيمة ('+kd(special())+' د.ك للفرد)':'')),
+        el('div',{style:'display:flex;gap:6px;flex-wrap:wrap;align-items:center'},
+          canWrite?el('button',{class:'btn '+(st.dinner?'pay':'ghost')+' sm',onclick:()=>toggleDinner(x,'dinner')},(st.dinner?'✓ ':'☐ ')+'العزيمة مرتّبة')
+                  :[st.dinner?el('span',{class:'pill p-ok',text:'✓ العزيمة مرتّبة'}):null,waDinner(x,'note')])));
+      return}
+    const pill=t=>el('span',{class:'pill p-ok',text:'✓ '+t});
+    box.append(el('div',{class:'tablebox',style:'padding:14px 16px;margin-bottom:12px;border-right:7px solid '+GC[x.g]+(past?';opacity:.55':'')+(isNext?';box-shadow:0 0 0 3px '+GC[x.g]+'55':'')},
+      el('div',{style:'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center'},
+        el('b',{style:'font-family:var(--display);font-size:19px'},dLabel(x)+(isNext?' · الجاية':'')),
+        el('span',{class:'pill',style:'background:'+GC[x.g]+';color:#fff;font-size:15px;padding:3px 12px',text:'المجموعة '+GN[x.g]})),
+      el('div',{style:'margin:8px 0 12px;font-size:17px;font-weight:500;line-height:1.8;color:var(--ink)'},GROUPS[x.g].join(' • ')),
+      el('div',{style:'display:flex;gap:6px;flex-wrap:wrap;align-items:center'},
+        canWrite?[el('button',{class:'btn '+(st.sweets?'pay':'ghost')+' sm',onclick:()=>toggleDinner(x,'sweets')},(st.sweets?'✓ ':'☐ ')+'الحلو والمعجنات'),
+                  el('button',{class:'btn '+(st.dinner?'pay':'ghost')+' sm',onclick:()=>toggleDinner(x,'dinner')},(st.dinner?'✓ ':'☐ ')+'العشاء')]
+                :[st.sweets?pill('الحلو والمعجنات'):waDinner(x,'sweets'),st.dinner?pill('العشاء'):waDinner(x,'dinner')]),attendBox(x,st),itemsBox(x,st,'extras'),itemsBox(x,st,'notes')));
+  });
+  return box;
+}
+const nextThu=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+((4-d.getDay()+7)%7));return d};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const thuLabel=k=>{const[y,m,dd]=k.split('-').map(Number);return 'الخميس '+dd+' '+MONTHS[m-1]};
+const allPeople=()=>{const ms=[...(rawMembers||data.members)].map(m=>({id:m.id,name:m.name}));const have=new Set(ms.map(m=>(m.name||'').trim()));
+  [...GROUPS.flat(),'عمر اليعقوب','عبدالعزيز اليعقوب'].forEach(nm=>{if(!have.has(nm.trim())){have.add(nm.trim());ms.push({id:'n'+toHex(nm),name:nm})}});
+  return ms.sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'))};
+const memName=id=>{const m=(rawMembers||data.members).find(x=>x.id===id);if(m)return m.name;if(/^n([0-9a-f]{2})+$/.test(id))return fromHex(id.slice(1))||'—';return'—'};
+const thuShare=t=>n(t.rent)+n(t.dinner)+n(t.other);
+const thuTotal=t=>thuShare(t)*arr(t.attendees).length;
+async function saveThu(k,patch){const v=applyOps(await freshDoc('thursdays',k,data.thursdays[k]||{}),patch);
+  try{await db.collection('thursdays').doc(k).set({rent:n(v.rent),dinner:n(v.dinner),other:n(v.other),attendees:arr(v.attendees),paid:v.paid||{},extras:arr(v.extras)});return true}
+  catch(e){showNotice('تعذّر الحفظ.');return false}}
+function rThu(){
+  const box=el('div',{},el('div',{class:'toolbar'},el('h2',{text:'الخميس – حسب الحضور'})));
+  box.append(el('div',{class:'notice',style:'margin:0 0 12px;font-size:15.5px'},canWrite?'إذا تقرر خميس أضفه، وسجّل الحاضرين والمبلغ على الشخص (الإيجار + العشا + أخرى)، والمجموع ينحسب تلقائياً حسب عدد الحاضرين.':'إذا بتحضر الخميس اختار اسمك واضغط «بحضر ✓». وإذا دفعت حصتك اختار اسمك واضغط «دفعت حصتي». والدفع يوصل لعيسى يأكده.'));
+  if(canWrite){
+    const di=el('input',{class:'input',type:'date',style:'max-width:200px'});di.value=ymd(nextThu());
+    box.append(el('div',{style:'display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap'},di,
+      el('button',{class:'btn primary',type:'button',onclick:async()=>{const k=di.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;if(data.thursdays[k]){toast('هالخميس موجود');return}if(await saveThu(k,{}))toast('انضاف '+thuLabel(k))}},'إضافة خميس')));
+  }
+  const list=Object.keys(data.thursdays).sort().reverse().map(k=>({k,...data.thursdays[k]}));
+  if(!list.length){box.append(el('div',{class:'empty'},el('b',{text:'ما فيه خميس للحين'}),canWrite?'إذا تقرر خميس أضفه من فوق.':'إذا تقرر خميس بيطلع هني.'));return box}
+  list.forEach(t=>box.append(thuCard(t)));
+  return box;
+}
+function thuExtras(t){
+  const list=arr(t.extras);
+  const chips=list.length?el('div',{style:'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px'},list.map((v,j)=>el('span',{class:'pill',style:'background:var(--surface-2);color:var(--ink);font-size:15.5px;padding:5px 12px;display:inline-flex;gap:8px;align-items:center;white-space:normal'},'➕ '+v,
+      canWrite?el('button',{type:'button',style:'border:none;background:none;cursor:pointer;color:var(--bad);font-size:18px;line-height:1;padding:0','aria-label':'حذف',onclick:()=>saveThu(t.k,{$remove:{extras:[v]}})},'×'):null))):null;
+  const box=el('input',{class:'input',type:'text',maxlength:'80',placeholder:canWrite?'مثال: معجنات – طارق':'وش بتجيب؟ مثال: حلو، معجنات',style:'flex:1;min-width:140px;font-size:15.5px'});
+  let act;
+  if(canWrite){act=el('button',{type:'button',class:'btn primary sm',onclick:()=>{const v=box.value.trim();if(v)saveThu(t.k,{$add:{extras:[v]}})}},'إضافة')}
+  else{act=el('button',{type:'button',class:'btn primary sm'},'إضافة');act.onclick=()=>{const v=box.value.trim();if(v)memberOp({op:'join',col:'thursdays',id:t.k,field:'extras',value:v},'انضاف ✓')}}
+  return el('div',{style:'margin:12px 0 4px;border-top:1px dashed var(--line);padding-top:10px'},
+    el('div',{style:'font-size:15px;font-weight:600;color:var(--muted)',text:'🧁 أحد بيجيب حلو أو معجنات أو شي؟'}),chips,
+    el('div',{style:'display:flex;gap:6px;margin-top:8px;align-items:center'},box,act));
+}
+function thuCard(t){
+  const att=arr(t.attendees),paid=t.paid||{},sh=thuShare(t),tot=thuTotal(t),paidCount=att.filter(id=>paid[id]).length,FC='#6B4FA8';
+  const card=el('div',{class:'tablebox',style:'padding:14px 16px;margin-bottom:14px;border-right:7px solid '+FC});
+  card.append(el('div',{style:'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center'},
+    el('b',{style:'font-family:var(--display);font-size:19px'},thuLabel(t.k)),
+    el('span',{class:'pill',style:'background:'+FC+';color:#fff;font-size:15px;padding:3px 12px',text:att.length+' حاضر'})));
+  card.append(el('div',{style:'margin:10px 0;font-size:16.5px;line-height:1.9'},
+    el('div',{},'على الشخص — الإيجار: ',el('b',{class:'money',text:kd(n(t.rent))}),' د.ك · العشا: ',el('b',{class:'money',text:kd(n(t.dinner))}),' د.ك',n(t.other)?[' · أخرى: ',el('b',{class:'money',text:kd(n(t.other))}),' د.ك']:null),
+    el('div',{},'على الواحد: ',el('b',{class:'money',style:'color:var(--accent);font-size:20px',text:kd(sh)}),' د.ك',att.length&&sh?[' · المجموع: ',el('b',{class:'money',text:kd(tot)}),' د.ك ('+att.length+' × '+kd(sh)+')']:null),
+    att.length&&tot?el('div',{class:'sub',style:'font-size:14.5px'},'دفع '+paidCount+' من '+att.length):null));
+  if(canWrite){
+    const r=el('input',{class:'input',type:'text',inputmode:'decimal',dir:'ltr',placeholder:'الإيجار',style:'width:100px'});r.value=t.rent||'';
+    const d=el('input',{class:'input',type:'text',inputmode:'decimal',dir:'ltr',placeholder:'العشا',style:'width:100px'});d.value=t.dinner||'';
+    const o=el('input',{class:'input',type:'text',inputmode:'decimal',dir:'ltr',placeholder:'أخرى',style:'width:100px'});o.value=t.other||'';
+    card.append(el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px'},el('label',{class:'field',style:'gap:2px'},el('span',{class:'sub',text:'الإيجار على الشخص'}),r),el('label',{class:'field',style:'gap:2px'},el('span',{class:'sub',text:'العشا على الشخص'}),d),el('label',{class:'field',style:'gap:2px'},el('span',{class:'sub',text:'أخرى على الشخص'}),o),
+      el('button',{class:'btn primary sm',type:'button',onclick:async()=>{if(await saveThu(t.k,{rent:n(r.value),dinner:n(d.value),other:n(o.value)}))toast('انحفظت المبالغ')}},'حفظ')));
+  }
+  const rows=el('div',{});
+  att.forEach(id=>{const p=!!paid[id];
+    rows.append(el('div',{style:'display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)'},
+      el('span',{style:'flex:1;font-size:17px;font-weight:600'},memName(id)),
+      tot?el('span',{class:'pill '+(p?'p-ok':'p-bad'),text:p?'✓ دفع':'ما دفع'}):null,
+      canWrite?[tot?el('button',{class:'btn ghost sm',type:'button',onclick:()=>saveThu(t.k,{$paid:{[id]:!p}})},p?'تراجع':'دفع'):null,
+        el('button',{type:'button',style:'border:none;background:none;color:var(--bad);font-size:20px;cursor:pointer;padding:0 4px','aria-label':'حذف',onclick:()=>{const np={...paid};delete np[id];saveThu(t.k,{$remove:{attendees:[id]},$paid:{[id]:false}})}},'×')]:null));
+  });
+  if(!att.length)rows.append(el('div',{class:'sub',style:'padding:6px 0;font-size:15px'},'ما أحد سجّل حضور للحين.'));
+  card.append(rows);
+  const people=allPeople();
+  const sel=el('select',{class:'input',style:'flex:1;min-width:150px;font-size:15.5px'},el('option',{value:''},canWrite?'إضافة حاضر…':'اختار اسمك…'),people.map(m=>el('option',{value:m.id},m.name)));
+  if(canWrite){
+    card.append(el('div',{style:'display:flex;gap:6px;margin-top:10px'},sel,el('button',{class:'btn primary sm',type:'button',onclick:()=>{const v=sel.value;if(v&&!att.includes(v))saveThu(t.k,{$add:{attendees:[v]}})}},'إضافة')));
+    const del=el('button',{class:'btn ghost sm',type:'button',onclick:async()=>{if(del.dataset.armed){try{await db.collection('thursdays').doc(t.k).delete()}catch(_){showNotice('تعذّر الحذف.')}return}del.dataset.armed='1';del.textContent='تأكيد الحذف';del.className='btn danger sm';setTimeout(()=>{if(del.isConnected){delete del.dataset.armed;del.textContent='حذف هالخميس';del.className='btn ghost sm'}},4000)}},'حذف هالخميس');
+    card.append(el('div',{style:'margin-top:12px;display:flex;justify-content:flex-end'},del));
+  }else{
+    const go=el('button',{type:'button',class:'btn primary sm',style:'white-space:nowrap'},'بحضر ✓');
+    const pay=el('button',{type:'button',class:'btn pay sm',style:'display:none;white-space:nowrap'},'دفعت حصتي ✓');
+    sel.addEventListener('change',()=>{const id=sel.value;go.style.display=id&&att.includes(id)?'none':'';pay.style.display=id&&sh&&!paid[id]?'':'none'});
+    go.onclick=()=>{const id=sel.value;if(!id){toast('اختار اسمك أول');return}memberOp({op:'join',col:'thursdays',id:t.k,field:'attendees',value:id},'انسجل حضورك ✓')};
+    pay.onclick=()=>{const m=people.find(x=>x.id===sel.value);if(m)claim(m,'thu',t.k,sh)};
+    card.append(el('div',{style:'display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center'},sel,go,pay));
+  }
+  card.insertBefore(thuExtras(t),card.lastChild&&canWrite?card.lastChild:null);
+  return card;
+}
+function rExpenses(){
+  const rows=[...data.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
+  const box=el('div',{},el('div',{class:'toolbar'},el('h2',{text:'المصاريف'}),canWrite?el('button',{class:'btn primary',onclick:()=>openExpense()},'إضافة مصروف'):null));
+  if(!loaded.expenses)return box.append(el('div',{class:'empty'},'جارٍ التحميل…')),box;
+  if(!rows.length)return box.append(el('div',{class:'empty'},el('b',{text:'ما فيه مصاريف بعد'}),'كل ما تدفع شي من القطية سجّله هنا، وينخصم من الصندوق على طول.')),box;
+  const byCat={};rows.forEach(e=>{const c=e.category||'أخرى';byCat[c]=(byCat[c]||0)+n(e.amount)});
+  box.append(el('div',{class:'cats'},Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>el('span',{class:'cat'},c,el('b',{class:'money',text:kd(v)})))));
+  const t=totals();
+  box.append(el('div',{class:'tablebox'},el('table',{},
+    el('thead',{},el('tr',{},['#','التاريخ','البند','النوع','المبلغ',''].map(h=>el('th',{text:h})))),
+    el('tbody',{},rows.map((e,i)=>el('tr',{},el('td',{class:'idx num',text:i+1}),el('td',{text:fmtDate(e.date)}),
+      el('td',{},el('b',{text:e.item}),e.note?el('div',{class:'sub',text:e.note}):null),
+      el('td',{},el('span',{class:'pill p-n',text:e.category||'أخرى'})),el('td',{class:'money',text:kd(n(e.amount))}),el('td',{class:'act'},actions('expenses',e))))),
+    el('tfoot',{},el('tr',{},el('td',{}),el('td',{}),el('td',{text:'المجموع'}),el('td',{}),el('td',{class:'money',text:kd(t.out)}),el('td',{}))))));
+  return box;
+}
+
+/* forms */
+const strip=r=>{const o={...r};delete o.id;delete o.pending;return o};
+function sheet(title,fields,onSave){
+  const root=document.getElementById('sheet-root');const err=el('div',{class:'err',role:'alert'});
+  const close=()=>{root.replaceChildren();document.removeEventListener('keydown',esc);render()};
+  const esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
+  const btn=el('button',{class:'btn primary',type:'submit'},'حفظ');
+  const form=el('form',{class:'sheet',role:'dialog','aria-modal':'true','aria-label':title,onsubmit:async e=>{e.preventDefault();btn.disabled=true;err.textContent='';const msg=await onSave();btn.disabled=false;if(msg)err.textContent=msg;else close()}},
+    el('h2',{text:title}),el('div',{class:'fgrid'},fields),err,el('div',{class:'row'},btn,el('button',{class:'btn ghost',type:'button',onclick:close},'إلغاء')));
+  root.replaceChildren(el('div',{class:'sheet-back',onclick:e=>{if(e.target===e.currentTarget)close()}},form));
+  setTimeout(()=>{const f=form.querySelector('input,select');f&&f.focus()},30);
+}
+const fld=(id,label,inp,full,hint)=>el('div',{class:'field'+(full?' full':'')},el('label',{for:id,text:label}),inp,hint?el('span',{class:'hint',text:hint}):null);
+const inp=(id,val,type='text',extra={})=>{const i=el('input',{class:'input',id,type,...extra});i.value=val??'';return i};
+
+function openMember(m){
+  const name=inp('m-name',m?.name),shares=inp('m-shares',m?.shares??1,'number',{min:'1',step:'1',inputmode:'numeric',dir:'ltr'}),
+    paid=inp('m-paid',m?.paid??'','text',{inputmode:'decimal',dir:'ltr',placeholder:'0'}),note=inp('m-note',m?.note);
+  const hintEl=el('span',{class:'hint'});
+  const ex=el('input',{type:'checkbox',id:'m-exempt'});ex.checked=!!m?.exempt;
+  const upd=()=>{shares.disabled=ex.checked;const sh=n(shares.value||1);hintEl.textContent=ex.checked?'معفي، ما عليه شي':n(data.settings.share)?'الإيجار المطلوب: '+kd(sh*n(data.settings.share))+' د.ك':''};shares.oninput=upd;ex.onchange=upd;upd();
+  const cs=inp('m-custom',m?.customShare??'','text',{inputmode:'decimal',dir:'ltr',placeholder:'—'});
+  const nm=el('input',{type:'checkbox',id:'m-nomonthly'});nm.checked=!!m?.noMonthly;
+  const nmRow=el('label',{class:'field full check',for:'m-nomonthly'},nm,el('span',{},el('b',{text:'معفي من القطية الشهرية بس'}),el('span',{class:'hint',style:'display:block',text:'يدفع الإيجار عادي، بس ما ينحسب عليه الشهري.'})));
+  const exRow=el('label',{class:'field full check',for:'m-exempt'},ex,el('span',{},el('b',{text:'معفي من القطية'}),el('span',{class:'hint',style:'display:block',text:'ما ينحسب عليه لا إيجار ولا شهري، ويبقى اسمه في القائمة.'})));
+  const fields=[fld('m-name','الاسم *',name,true),fld('m-shares','عدد القطيات',shares),
+    el('div',{class:'field'},el('label',{for:'m-paid',text:'دفعة الإيجار (د.ك)'}),paid,hintEl),fld('m-custom','إيجار خاص لهالشخص (اختياري)',cs,true,'إذا اتفقتوا على مبلغ غير المعتاد، مثلاً 50 بدل 60. خلها فاضية للمبلغ العادي.'),exRow,nmRow];
+  const checks={};
+  if(monthly()){
+    const ms=m?.months||{};const set=new Set([...dueMonths(),...Object.keys(ms)]);
+    let x=dueMonths().length?nextYM(dueMonths().at(-1)):(data.settings.start||curYM());set.add(x);
+    const list=[...set].sort();
+    fields.push(el('div',{class:'field full'},el('label',{text:'الأشهر المدفوعة'}),el('div',{class:'months'},list.map(k=>{const c=el('input',{type:'checkbox',id:'mm-'+k});c.checked=k in ms;checks[k]=c;return el('label',{class:'mchk',for:'mm-'+k},c,ymLabel(k))}))));
+  }
+  const schecks={};
+  if(special()){
+    const sp=m?.special||{};const set=new Set([...specialMonths(),...Object.keys(sp)]);
+    set.add(specialMonths().length?nextYM(specialMonths().at(-1)):(data.settings.specialStart||curYM()));
+    fields.push(el('div',{class:'field full'},el('label',{text:'أشهر العزيمة المدفوعة'}),el('div',{class:'months'},[...set].sort().map(k=>{const c=el('input',{type:'checkbox',id:'ms-'+k});c.checked=k in sp;schecks[k]=c;return el('label',{class:'mchk',for:'ms-'+k},c,ymLabel(k))}))));
+  }
+  fields.push(fld('m-note','ملاحظة',note,true));
+  sheet(m?'تعديل فرد':'إضافة فرد',fields,
+    async()=>{if(!name.value.trim())return'اكتب الاسم.';
+      const sh=Math.max(1,Math.round(n(shares.value)||1));
+      const old=m?.months||{},months={};
+      for(const k of Object.keys(old))if(!(k in checks))months[k]=old[k];
+      for(const[k,c]of Object.entries(checks))if(c.checked)months[k]=k in old?old[k]:sh*monthly();
+      const sOld=m?.special||{},specialOut={};for(const k of Object.keys(sOld))if(!(k in schecks))specialOut[k]=sOld[k];for(const[k,c]of Object.entries(schecks))if(c.checked)specialOut[k]=k in sOld?sOld[k]:special();
+      return await save('members',{...(m?strip(m):{}),name:name.value.trim(),shares:sh,exempt:ex.checked,noMonthly:nm.checked,customShare:cs.value.trim()===''?null:n(cs.value),paid:n(paid.value),months,special:specialOut,note:note.value.trim()},m?.id)?null:'تعذّر الحفظ، حاول مرة ثانية.'});
+}
+function openExpense(e){
+  const item=inp('e-item',e?.item),amount=inp('e-amount',e?.amount??'','text',{inputmode:'decimal',dir:'ltr',placeholder:'0.000'}),
+    date=inp('e-date',e?.date||today(),'date'),note=inp('e-note',e?.note);
+  const cat=el('select',{class:'input',id:'e-cat'},CATS.map(c=>el('option',{value:c},c)));cat.value=e?.category||CATS[0];
+  sheet(e?'تعديل مصروف':'إضافة مصروف',[fld('e-item','البند *',item,true,'مثال: ذبيحة، بنزين الوانيت، إيجار الجاخور'),fld('e-amount','المبلغ (د.ك) *',amount),fld('e-date','التاريخ',date),fld('e-cat','النوع',cat,true),fld('e-note','ملاحظة',note,true)],
+    async()=>{if(!item.value.trim())return'اكتب البند.';if(!(n(amount.value)>0))return'اكتب المبلغ.';
+      return await save('expenses',{...(e?strip(e):{}),item:item.value.trim(),amount:n(amount.value),date:date.value,category:cat.value,note:note.value.trim()},e?.id)?null:'تعذّر الحفظ، حاول مرة ثانية.'});
+}
+function openIncome(i){
+  const cur=i>=0?incomes()[i]:null;
+  const label=inp('i-label',cur?.label||''),amount=inp('i-amount',cur?.amount??'','text',{inputmode:'decimal',dir:'ltr',placeholder:'0'});
+  const S=data.settings;
+  const saveList=async list=>{try{await db.doc('settings/main').set({name:S.name||'قطية الجاخور',share:n(S.share),monthly:n(S.monthly),start:S.start||'',carry:n(S.carry),special:n(S.special),specialStart:S.specialStart||'',incomes:list});return null}catch(e){return'تعذّر الحفظ.'}};
+  const fields=[fld('i-label','البيان *',label,true,'مثال: قطية نقل الشاليهات'),fld('i-amount','المبلغ (د.ك) *',amount,true)];
+  if(cur)fields.push(el('div',{class:'field full'},el('button',{type:'button',class:'btn danger sm',onclick:async()=>{const r=await saveList(incomes().filter((_,j)=>j!==i));if(!r){document.getElementById('sheet-root').replaceChildren();render()}}},'حذف هالمبلغ')));
+  sheet(cur?'تعديل مبلغ':'إضافة مبلغ للصندوق',fields,async()=>{
+    if(!label.value.trim())return'اكتب البيان.';if(!(n(amount.value)>0))return'اكتب المبلغ.';
+    const list=incomes().slice();const item={label:label.value.trim(),amount:n(amount.value)};if(cur)list[i]=item;else list.push(item);
+    return await saveList(list)});
+}
+function openSettings(){
+  const S=data.settings;
+  const name=inp('s-name',S.name),share=inp('s-share',S.share||'','text',{inputmode:'decimal',dir:'ltr',placeholder:'مثال: 60'}),
+    mon=inp('s-monthly',S.monthly||'','text',{inputmode:'decimal',dir:'ltr',placeholder:'مثال: 10'}),
+    start=inp('s-start',S.start||nextYM(curYM()),'month',{dir:'ltr'}),
+    carry=inp('s-carry',S.carry||'','text',{inputmode:'decimal',dir:'ltr',placeholder:'0'}),
+    spec=inp('s-special',S.special||'','text',{inputmode:'decimal',dir:'ltr',placeholder:'مثال: 5'}),
+    sstart=inp('s-sstart',S.specialStart||nextYM(curYM()),'month',{dir:'ltr'});
+  sheet('إعدادات الجاخور',[fld('s-name','اسم الجاخور',name,true),fld('s-share','إيجار الجاخور للفرد (د.ك)',share,false,'تندفع مرة وحدة'),fld('s-monthly','القطية الشهرية (د.ك)',mon,false,'كل شهر'),
+    fld('s-start','أول شهر للقطية الشهرية',start,true,'من هالشهر يبدأ ينحسب الشهري على الأفراد.'),
+    fld('s-carry','متبقي من قطية السنة الماضية (د.ك)',carry,true,'ينضاف للمدفوع وللمبلغ في الصندوق.'),
+    fld('s-special','قطية العزيمة الشهرية للفرد (د.ك)',spec,false,'على الجميع، حتى المعفيين'),fld('s-sstart','أول شهر للعزيمة',sstart,false)],
+    async()=>{try{await db.doc('settings/main').set({incomes:incomes(),name:name.value.trim()||'قطية الجاخور',share:n(share.value),monthly:n(mon.value),start:/^\d{4}-\d{2}$/.test(start.value)?start.value:'',carry:n(carry.value),special:n(spec.value),specialStart:/^\d{4}-\d{2}$/.test(sstart.value)?sstart.value:''});return null}catch(e){return'تعذّر الحفظ.'}});
+}
+
+async function save(col,body,id){
+  if(!db)return false;
+  try{if(id)await db.collection(col).doc(id).set({...body,updatedAt:Date.now()});else await db.collection(col).add({...body,createdAt:Date.now()});return true}
+  catch(e){if(e&&(e.code==='invalid_argument'||e.code==='not_granted'||e.code==='permission_denied')){canWrite=false;showNotice('عندك صلاحية الاطلاع فقط.');render()}return false}
+}
+async function remove(col,id){try{await db.collection(col).doc(id).delete()}catch(e){showNotice('تعذّر الحذف.')}}
+function showNotice(t){const x=document.getElementById('notice');x.textContent=t;x.hidden=!t}
+
+/* data layer: Google Sheets through an Apps Script web app */
+const API=window.QATIYA_API;
+let adminKey='';try{adminKey=localStorage.getItem('qatiya_admin')||''}catch(e){}
+const cache={},subs=[];let lastLoad=0,lastSig='';
+function setData(d){if(!d)return;const sig=JSON.stringify(d);lastLoad=Date.now();if(sig===lastSig)return;lastSig=sig;for(const k in d)cache[k]=d[k]||{};subs.forEach(f=>{try{f()}catch(e){console.error(e)}})}
+async function apiGet(params){const r=await fetch(API+'?'+new URLSearchParams(params));return r.json()}
+async function apiPost(body){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:adminKey})});
+  const j=await r.json();if(!j.ok){const e=new Error(j.error||'error');e.code=j.code||'error';throw e}
+  if(j.data)setData(j.data);return j}
+async function reload(){try{const j=await apiGet({action:'load'});if(j&&j.ok){setData(j.data);const x=document.getElementById('notice');if(x&&x.dataset.net){x.hidden=true;delete x.dataset.net}}}
+  catch(e){if(!lastLoad){showNotice('تعذّر تحميل البيانات. تأكد من الإنترنت وحدّث الصفحة.');document.getElementById('notice').dataset.net='1'}}}
+const denied=()=>{const e=new Error('denied');e.code='permission_denied';return e};
+const mkDoc=(c,id)=>({
+  async set(doc){if(isEditor)return apiPost({op:'set',col:c,id,doc});if(c==='claims')return apiPost({op:'claim',id,doc});throw denied()},
+  async delete(){if(!isEditor)throw denied();return apiPost({op:'delete',col:c,id})},
+  async get(){await reload();const v=(cache[c]||{})[id];return{exists:!!v,data:()=>v||{}}},
+  onSnapshot(cb){const f=()=>{const v=(cache[c]||{})[id];cb({exists:!!v,data:()=>v})};subs.push(f);if(lastLoad)f()}});
+const sheetDb={
+  collection:c=>({doc:id=>mkDoc(c,id),
+    add(doc){return mkDoc(c,Date.now().toString(36)+Math.random().toString(36).slice(2,8)).set(doc)},
+    onSnapshot(cb){const f=()=>{const o=cache[c]||{};cb({docs:Object.keys(o).map(id=>({id,data:()=>o[id]}))})};subs.push(f);if(lastLoad)f()}}),
+  doc:p=>{const[c,id]=p.split('/');return mkDoc(c,id)}};
+async function memberCall(op){return apiPost(op)}
+async function memberOp(op,msg){try{await apiPost(op);if(msg)toast(msg)}catch(e){showNotice('تعذّر الحفظ، حاول مرة ثانية.')}}
+
+render();
+(async()=>{
+  const h=location.hash||'';
+  const clean=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}};
+  if(h.startsWith('#admin=')){adminKey=decodeURIComponent(h.slice(7));try{localStorage.setItem('qatiya_admin',adminKey)}catch(e){}clean()}
+  if(h==='#logout'){adminKey='';try{localStorage.removeItem('qatiya_admin')}catch(e){}clean()}
+  db=sheetDb;
+  if(adminKey){try{const j=await apiGet({action:'check',key:adminKey});isEditor=!!(j&&j.admin)}catch(e){isEditor=false}
+    if(!isEditor)showNotice('رابط المشرف غير صحيح.')}
+  canWrite=isEditor;memberMode=!isEditor;
+  if(isEditor){try{if(window.Notification&&Notification.permission==='default')document.addEventListener('click',()=>{try{Notification.requestPermission()}catch(e){}},{once:true})}catch(e){}}
+  const after=()=>{if(!document.querySelector('.sheet'))render();else renderHead();setUpdated(lastLoad?'محدّث الحين':'')};
+  db.collection('members').onSnapshot(s=>{rawMembers=s.docs.map(x=>({id:x.id,...x.data()}));mergeClaims();loaded.members=live.members=true;after();handleAddHash()});
+  db.collection('thursdays').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());data.thursdays=o;live.thursdays=true;after();handleAddHash()});
+  db.collection('dinner').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());data.dinner=o;live.dinner=true;after();handleAddHash()});
+  db.collection('expenses').onSnapshot(s=>{data.expenses=s.docs.map(x=>({id:x.id,...x.data()}));loaded.expenses=live.expenses=true;after()});
+  db.collection('claims').onSnapshot(s=>{const prev=new Set(claims.map(c=>c.id));claims=s.docs.map(x=>({id:x.id,...x.data()}));
+    if(claimsReady&&isEditor)claims.filter(c=>!prev.has(c.id)).forEach(notifyClaim);claimsReady=true;mergeClaims();after()});
+  db.doc('settings/main').onSnapshot(s=>{const v=s&&s.exists?s.data():null;if(v)data.settings={name:v.name||'قطية الجاخور',share:n(v.share),monthly:n(v.monthly),start:v.start||'',carry:n(v.carry),special:n(v.special),specialStart:v.specialStart||'',incomes:Array.isArray(v.incomes)?v.incomes:[]};loaded.settings=live.settings=true;after()});
+  await reload();
+  const busy=()=>document.querySelector('.sheet')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+  setInterval(()=>{if(document.visibilityState==='visible'&&!busy())reload()},20000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!busy())reload()});
+})();
+})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body></html>
