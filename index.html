@@ -349,7 +349,6 @@ async function paySetup(m){
     toast('انسجل إيجار '+m.name+' ('+kd(sd)+' د.ك)',async()=>{const cur=data.members.find(r=>r.id===m.id);if(cur)await save('members',{...strip(cur),paid:before},m.id)});
 }
 
-const WA='96566663795';
 function wa(m,kind,x){
   return el('button',{class:'btn pay',type:'button',onclick:()=>claim(m,kind,x)},kind==='setup'?'دفعت الإيجار ✓':kind==='special'?'دفعت العزيمة ✓':'دفعت '+ymLabel(x)+' ✓');
 }
