@@ -309,7 +309,7 @@ function rMembers(){
       let setup;
       if(m.exempt)setup='—';
       else if(sd&&n(m.paid)>=sd)setup=el('span',{class:'pill p-ok',text:'مدفوعة'});
-      else if(sd)setup=el('span',{class:'cell'},n(m.paid)>0?el('span',{class:'pill p-warn',text:'باقي '+kd(sd-n(m.paid))}):null,canWrite?el('button',{class:'btn pay',onclick:()=>paySetup(m)},'+'+kd(sd-n(m.paid))):(!canWrite?wa(m,'setup'):(!n(m.paid)?el('span',{class:'pill p-bad',text:'ما دفع'}):null)));
+      else if(sd)setup=el('span',{class:'cell'},n(m.paid)>0?el('span',{class:'pill p-warn',text:'باقي '+kd(sd-n(m.paid))}):null,canWrite?[n(m.paid)>0?null:el('span',{class:'pill p-bad',text:'ما دفع'}),el('button',{class:'btn slot','aria-label':'تسجيل دفع الإيجار ('+kd(sd-n(m.paid))+' د.ك)',onclick:()=>paySetup(m)},el('span',{class:'box'}),'إيجار '+kd(sd-n(m.paid)))]:(!canWrite?wa(m,'setup'):(!n(m.paid)?el('span',{class:'pill p-bad',text:'ما دفع'}):null)));
       else setup=el('span',{class:'money',text:kd(n(m.paid))});
       let mon=m.noMonthly&&!m.exempt?el('span',{class:'pill p-n',text:'معفي من الشهري'}):'—';
       if(!m.exempt&&!m.noMonthly&&monthly()){
