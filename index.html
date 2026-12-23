@@ -353,17 +353,20 @@ function wa(m,kind,x){
   return el('button',{class:'btn pay',type:'button',onclick:()=>claim(m,kind,x)},kind==='setup'?'دفعت الإيجار ✓':kind==='special'?'دفعت العزيمة ✓':'دفعت '+ymLabel(x)+' ✓');
 }
 const claimLabel=c=>c.kind==='setup'?'الإيجار':c.kind==='special'?'العزيمة '+ymLabel(c.ym):c.kind==='thu'?'حصته من '+thuLabel(c.ym):'شهر '+ymLabel(c.ym);
+let claimBusy=false;
 function claim(m,kind,x,thuAmt){
+  if(claimBusy)return;
   const amt=kind==='setup'?setupDue(m):kind==='special'?special():kind==='thu'?n(thuAmt):perMonth(m);
   const shown=kind==='setup'?setupDue(m)-n(m.paid):amt;
   const label=kind==='setup'?'الإيجار':kind==='special'?'العزيمة لشهر '+ymLabel(x):kind==='thu'?'حصتك من '+thuLabel(x):'قطية شهر '+ymLabel(x);
-  sheet('تأكيد الدفع',[el('p',{class:'field full',style:'font-size:17px;margin:0;line-height:1.8'},'أنت '+m.name+' ودفعت '+label+(shown?' ('+kd(shown)+' د.ك)':'')+'؟')],async()=>{
-    const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    try{await db.collection('claims').doc(id).set({memberId:m.id,kind,ym:x||'',amount:amt,at:Date.now()})}
-    catch(e){return 'ما قدرنا نسجّل دفعك، حاول مرة ثانية.'}
-    setTimeout(()=>toast('انسجل ✓ وبيوصل لعيسى يأكده'),60);
-    return null});
+  const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  claimBusy=true;toast('جاري التسجيل…');
+  db.collection('claims').doc(id).set({memberId:m.id,kind,ym:x||'',amount:amt,at:Date.now()})
+    .then(()=>toast('انسجل دفع '+m.name+' – '+label+(shown?' ('+kd(shown)+' د.ك)':'')+' ✓'))
+    .catch(()=>toast('ما قدرنا نسجّل الدفع، حاول مرة ثانية.'))
+    .finally(()=>{claimBusy=false});
 }
+
 function renderClaims(){
   const b=document.getElementById('claimbar');if(!b)return;
   if(!isEditor||!claims.length){b.hidden=true;return}
