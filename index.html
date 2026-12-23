@@ -300,8 +300,8 @@ function rMembers(){
   const t=totals(),due=dueMonths();
   box.append(el('div',{class:'tablebox'},el('table',{},
     el('thead',{},el('tr',{},['#','الاسم','الإيجار','الشهري',...(special()?['العزيمة']:[]),'المطلوب','المدفوع','الحالة',''].map(h=>el('th',{text:h})))),
-    el('tbody',{},n(data.settings.carry)&&!q?el('tr',{class:'carry'},el('td',{class:'idx',text:'★'}),el('td',{},el('b',{text:'متبقي من قطية السنة الماضية'})),el('td',{text:'—'}),el('td',{text:'—'}),el('td',{text:'—'}),special()&&el('td',{text:'—'}),el('td',{class:'money',text:kd(n(data.settings.carry))}),el('td',{},el('span',{class:'pill p-ok',text:'رصيد'})),el('td',{class:'act'},canWrite?el('button',{class:'btn ghost sm',onclick:()=>openSettings()},'تعديل'):null)):null,
-    q?null:incomes().map((x,i)=>el('tr',{class:'carry'},el('td',{class:'idx',text:'★'}),el('td',{},el('b',{text:x.label||'مبلغ'})),el('td',{text:'—'}),el('td',{text:'—'}),el('td',{text:'—'}),special()&&el('td',{text:'—'}),el('td',{class:'money',text:kd(n(x.amount))}),el('td',{},el('span',{class:'pill p-ok',text:'رصيد'})),el('td',{class:'act'},canWrite?el('button',{class:'btn ghost sm',onclick:()=>openIncome(i)},'تعديل'):null))),rows.map((m,i)=>{
+    el('tbody',{},n(data.settings.carry)&&!q?el('tr',{class:'carry'},el('td',{class:'idx',text:'★'}),el('td',{},el('b',{text:'متبقي من قطية السنة الماضية'})),el('td',{text:'—'}),el('td',{text:'—'}),el('td',{text:'—'}),(special()>0)&&el('td',{text:'—'}),el('td',{class:'money',text:kd(n(data.settings.carry))}),el('td',{},el('span',{class:'pill p-ok',text:'رصيد'})),el('td',{class:'act'},canWrite?el('button',{class:'btn ghost sm',onclick:()=>openSettings()},'تعديل'):null)):null,
+    q?null:incomes().map((x,i)=>el('tr',{class:'carry'},el('td',{class:'idx',text:'★'}),el('td',{},el('b',{text:x.label||'مبلغ'})),el('td',{text:'—'}),el('td',{text:'—'}),el('td',{text:'—'}),(special()>0)&&el('td',{text:'—'}),el('td',{class:'money',text:kd(n(x.amount))}),el('td',{},el('span',{class:'pill p-ok',text:'رصيد'})),el('td',{class:'act'},canWrite?el('button',{class:'btn ghost sm',onclick:()=>openIncome(i)},'تعديل'):null))),rows.map((m,i)=>{
       const ex=expected(m),pd=paidTotal(m),rest=ex-pd,sd=setupDue(m);
       const st=m.exempt&&!ex?el('span',{class:'pill p-n',text:'معفي'}):!ex&&!pd?el('span',{class:'pill p-n',text:'—'}):rest<=0?el('span',{class:'pill p-ok',text:rest<0?'مقدّم '+kd(-rest):'مسدد'}):pd>0?el('span',{class:'pill p-warn',text:'باقي '+kd(rest)}):el('span',{class:'pill p-bad',text:'ما دفع'});
       let setup;
@@ -319,13 +319,13 @@ function rMembers(){
       const sub=[n(m.shares||1)>1&&!m.exempt?n(m.shares)+' قطيات':'',canWrite?m.note||'':'',isEditor&&m.pending?'🔔 سجّل دفعه بنفسه':''].filter(Boolean).join(' · ');
       return el('tr',{},el('td',{class:'idx num',text:i+1}),
         el('td',{},el('b',{text:m.name}),sub?el('div',{class:'sub',text:sub}):null),
-        el('td',{},setup),el('td',{},mon),special()&&el('td',{},(()=>{const sp=m.special||{},sm=specialMonths(),pd2=sm.filter(x=>x in sp).length,nx2=nextSpecial(m);
+        el('td',{},setup),el('td',{},mon),(special()>0)&&el('td',{},(()=>{const sp=m.special||{},sm=specialMonths(),pd2=sm.filter(x=>x in sp).length,nx2=nextSpecial(m);
           return el('span',{class:'cell'},sm.length?el('span',{class:'pill '+(pd2>=sm.length?'p-ok':pd2?'p-warn':'p-bad'),text:pd2+'/'+sm.length}):null,
             canWrite?el('button',{class:'btn slot',onclick:()=>paySpecial(m,nx2)},el('span',{class:'box'}),ymLabel(nx2)):wa(m,'special',nx2))})()),
         el('td',{class:'money',text:kd(ex)}),el('td',{class:'money',text:kd(pd)}),
         el('td',{},st),el('td',{class:'act'},actions('members',m)));
     })),
-    el('tfoot',{},el('tr',{},el('td',{}),el('td',{text:'المجموع'}),el('td',{}),el('td',{},t.thisMonth!=null?el('span',{class:'sub',text:ymLabel(curYM())+': '+t.thisMonth+'/'+t.payers}):null),special()&&el('td',{}),el('td',{class:'money',text:kd(t.exp)}),el('td',{class:'money',text:kd(t.inn)}),el('td',{colspan:2},t.due>0?el('span',{class:'pill p-warn',text:'باقي '+kd(t.due)}):null))))));
+    el('tfoot',{},el('tr',{},el('td',{}),el('td',{text:'المجموع'}),el('td',{}),el('td',{},t.thisMonth!=null?el('span',{class:'sub',text:ymLabel(curYM())+': '+t.thisMonth+'/'+t.payers}):null),(special()>0)&&el('td',{}),el('td',{class:'money',text:kd(t.exp)}),el('td',{class:'money',text:kd(t.inn)}),el('td',{colspan:2},t.due>0?el('span',{class:'pill p-warn',text:'باقي '+kd(t.due)}):null))))));
   return box;
 }
 let toastTimer=null;
