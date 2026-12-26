@@ -4,5 +4,5 @@ self.addEventListener('activate', e => self.clients.claim());
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(fetch(req));
+  e.respondWith(fetch(req, {cache: 'no-cache'}).catch(() => fetch(req)));
 });
