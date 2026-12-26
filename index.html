@@ -137,6 +137,7 @@ td.act{white-space:nowrap;width:1%}
   <div id="pubbar" class="pubbar" hidden=""><span id="pubmsg"></span><button class="btn primary sm" id="pubbtn" type="button">نشر الحين</button></div>
 
   <div id="claimbar" class="pubbar" hidden=""></div>
+  <div id="attbar" class="pubbar" hidden=""></div>
   <section class="balance" aria-label="ملخص الصندوق">
     <div class="main"><div class="k">المبلغ في الصندوق</div><div class="v money" id="b-left">–</div></div>
     <div><div class="k">المدفوع</div><div class="v money" id="b-in">–</div></div>
@@ -274,7 +275,7 @@ function renderHead(){
 }
 function render(){
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
-  renderHead();renderClaims();
+  renderHead();renderClaims();renderAtt();
   document.getElementById('panel').replaceChildren(tab==='members'?rMembers():tab==='dinner'?rDinner():tab==='thu'?rThu():rExpenses());
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;try{history.replaceState(null,'','#'+tab)}catch(e){}render()});
@@ -369,6 +370,40 @@ function claim(m,kind,x,thuAmt){
     .finally(()=>{claimBusy=false});
 }
 
+/* attendance alerts for the admin: who signed up since you last looked */
+let selfWrite=false,attPrev=null;
+function attSnap(){const o={};
+  for(const k in data.dinner){const d=data.dinner[k]||{};o['t'+k]={a:arr(d.attendees).slice(),g:arr(d.guests).slice(),x:arr(d.extras).slice(),n:arr(d.notes).slice()}}
+  for(const k in data.thursdays){const d=data.thursdays[k]||{};o['h'+k]={a:arr(d.attendees).slice(),g:[],x:arr(d.extras).slice(),n:[]}}
+  return o}
+function attDiff(oldS,newS){const out=[];
+  for(const key in newS){const o=oldS[key]||{a:[],g:[],x:[],n:[]},nw=newS[key],day=key.slice(1),thu=key[0]==='h';
+    const when=thu?thuLabel(day):'عشا '+dLabel({d:new Date(day+'T12:00:00')});
+    nw.a.filter(v=>!o.a.includes(v)).forEach(v=>out.push('✓ '+memName(v)+' سجّل حضوره – '+when));
+    nw.g.filter(v=>!o.g.includes(v)).forEach(v=>out.push('🌟 ضيف: '+v+' – '+when));
+    nw.x.filter(v=>!o.x.includes(v)).forEach(v=>out.push('🧁 '+v+' – '+when));
+    nw.n.filter(v=>!o.n.includes(v)).forEach(v=>out.push('📝 '+v+' – '+when))}
+  return out}
+function attSeen(){try{return JSON.parse(localStorage.getItem('qatiya_seen_att')||'null')}catch(e){return null}}
+function attSaveSeen(){try{localStorage.setItem('qatiya_seen_att',JSON.stringify(attSnap()))}catch(e){}}
+function attCheck(){
+  if(!isEditor||!live.dinner||!live.thursdays||!live.members)return;
+  const now=attSnap();
+  if(attSeen()===null)attSaveSeen();
+  if(attPrev&&!selfWrite){const fresh=attDiff(attPrev,now);
+    fresh.forEach(t=>{toast('🔔 '+t);try{if(window.Notification&&Notification.permission==='granted')new Notification('قطية الجاخور',{body:t})}catch(e){}})}
+  if(selfWrite){/* your own change counts as seen */const seen=attSeen()||{};const mine=attDiff(attPrev||now,now);if(mine.length)attSaveSeen()}
+  attPrev=now;renderAtt()}
+function renderAtt(){
+  const b=document.getElementById('attbar');if(!b)return;
+  if(!isEditor||!attPrev){b.hidden=true;return}
+  const seen=attSeen();const list=seen?attDiff(seen,attPrev):[];
+  if(!list.length){b.hidden=true;return}
+  b.hidden=false;
+  b.replaceChildren(el('div',{style:'flex:1;min-width:200px'},el('b',{text:'🔔 تسجيلات جديدة ('+list.length+')'}),
+    list.slice(0,30).map(t=>el('div',{style:'margin-top:4px;font-size:14px'},t))),
+    el('button',{class:'btn primary sm',onclick:()=>{attSaveSeen();renderAtt()}},'تم الاطلاع ✓'));
+}
 function renderClaims(){
   const b=document.getElementById('claimbar');if(!b)return;
   if(!isEditor||!claims.length){b.hidden=true;return}
@@ -800,7 +835,7 @@ async function apiPost(body){
   if(body&&DATED.includes(body.col)&&/^\d{4}-\d{2}-\d{2}$/.test(String(body.id)))body={...body,id:'d'+body.id};
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:adminKey})});
   const j=await r.json();if(!j.ok){const e=new Error(j.error||'error');e.code=j.code||'error';throw e}
-  if(j.data)setData(j.data);return j}
+  if(j.data){selfWrite=true;try{setData(j.data)}finally{selfWrite=false}}return j}
 async function reload(){try{const j=await apiGet({action:'load'});if(j&&j.ok){setData(j.data);const x=document.getElementById('notice');if(x&&x.dataset.net){x.hidden=true;delete x.dataset.net}}}
   catch(e){if(!lastLoad){showNotice('تعذّر تحميل البيانات. تأكد من الإنترنت وحدّث الصفحة.');document.getElementById('notice').dataset.net='1'}}}
 const denied=()=>{const e=new Error('denied');e.code='permission_denied';return e};
@@ -829,9 +864,9 @@ render();
   canWrite=isEditor;memberMode=!isEditor;
   if(isEditor){try{if(window.Notification&&Notification.permission==='default')document.addEventListener('click',()=>{try{Notification.requestPermission()}catch(e){}},{once:true})}catch(e){}}
   const after=()=>{if(!document.querySelector('.sheet'))render();else renderHead();setUpdated(lastLoad?'محدّث الحين':'')};
-  db.collection('members').onSnapshot(s=>{rawMembers=s.docs.map(x=>({id:x.id,...x.data()}));mergeClaims();loaded.members=live.members=true;after();handleAddHash()});
-  db.collection('thursdays').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());data.thursdays=o;live.thursdays=true;after();handleAddHash()});
-  db.collection('dinner').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());data.dinner=o;live.dinner=true;after();handleAddHash()});
+  db.collection('members').onSnapshot(s=>{rawMembers=s.docs.map(x=>({id:x.id,...x.data()}));mergeClaims();loaded.members=live.members=true;after();handleAddHash();attCheck()});
+  db.collection('thursdays').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());data.thursdays=o;live.thursdays=true;after();handleAddHash();attCheck()});
+  db.collection('dinner').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());data.dinner=o;live.dinner=true;after();handleAddHash();attCheck()});
   db.collection('expenses').onSnapshot(s=>{data.expenses=s.docs.map(x=>({id:x.id,...x.data()}));loaded.expenses=live.expenses=true;after()});
   db.collection('claims').onSnapshot(s=>{const prev=new Set(claims.map(c=>c.id));claims=s.docs.map(x=>({id:x.id,...x.data()}));
     if(claimsReady&&isEditor)claims.filter(c=>!prev.has(c.id)).forEach(notifyClaim);claimsReady=true;mergeClaims();after()});
