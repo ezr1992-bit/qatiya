@@ -875,6 +875,7 @@ render();
   const busy=()=>document.querySelector('.sheet')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
   setInterval(()=>{if(document.visibilityState==='visible'&&!busy())reload()},20000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!busy())reload()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!busy())reload()});
 })();
 })();
 </script>
