@@ -303,11 +303,11 @@ function rMembers(){
   if(!rows.length)return box.append(el('div',{class:'empty'},el('b',{text:'ما فيه أفراد بعد'}),'أضف كل واحد مع عدد قطياته (مثلاً لو دافع عنه وعن ولده = قطيتين).')),box;
   const t=totals(),due=dueMonths();
   box.append(el('div',{class:'tablebox'},el('table',{},
-    el('thead',{},el('tr',{},['#','الاسم',...(canWrite?['الإيجار']:[]),'الشهري',...(special()?['العزيمة']:[]),...(canWrite?['المطلوب','المدفوع','الحالة','']:[])].map(h=>el('th',{text:h})))),
+    el('thead',{},el('tr',{},['#','الاسم',...(canWrite?['الإيجار']:[]),canWrite?'الشهري':'قطية '+MONTHS[new Date().getMonth()],...(special()?['العزيمة']:[]),...(canWrite?['المطلوب','المدفوع','الحالة','']:[])].map(h=>el('th',{text:h})))),
     el('tbody',{},canWrite&&n(data.settings.carry)&&!q?el('tr',{class:'carry'},el('td',{class:'idx',text:'★'}),el('td',{},el('b',{text:'متبقي من قطية السنة الماضية'})),canWrite&&el('td',{text:'—'}),el('td',{text:'—'}),el('td',{text:'—'}),(special()>0)&&el('td',{text:'—'}),el('td',{class:'money',text:kd(n(data.settings.carry))}),el('td',{},el('span',{class:'pill p-ok',text:'رصيد'})),el('td',{class:'act'},canWrite?el('button',{class:'btn ghost sm',onclick:()=>openSettings()},'تعديل'):null)):null,
     q||!canWrite?null:incomes().map((x,i)=>el('tr',{class:'carry'},el('td',{class:'idx',text:'★'}),el('td',{},el('b',{text:x.label||'مبلغ'})),canWrite&&el('td',{text:'—'}),el('td',{text:'—'}),el('td',{text:'—'}),(special()>0)&&el('td',{text:'—'}),el('td',{class:'money',text:kd(n(x.amount))}),el('td',{},el('span',{class:'pill p-ok',text:'رصيد'})),el('td',{class:'act'},canWrite?el('button',{class:'btn ghost sm',onclick:()=>openIncome(i)},'تعديل'):null))),rows.map((m,i)=>{
       const ex=expected(m),pd=paidTotal(m),rest=ex-pd,sd=setupDue(m);
-      const st=m.exempt&&!ex?el('span',{class:'pill p-n',text:'معفي'}):!ex&&!pd?el('span',{class:'pill p-n',text:'—'}):rest<=0?el('span',{class:'pill p-ok',text:rest<0?'مقدّم '+kd(-rest):'مسدد'}):pd>0?el('span',{class:'pill p-warn',text:'باقي '+kd(rest)}):el('span',{class:'pill p-bad',text:'ما دفع'});
+      const st=m.exempt&&!ex?el('span',{class:'pill p-n',text:'معفي'}):!ex&&!pd?el('span',{class:'pill p-n',text:'—'}):rest<=0?el('span',{class:'pill p-ok',text:'تم الدفع'}):el('span',{class:'pill p-bad',text:'ما دفع'});
       let setup;
       if(m.exempt)setup='—';
       else if(sd&&n(m.paid)>=sd)setup=el('span',{class:'pill p-ok',text:'مدفوعة'});
@@ -315,8 +315,9 @@ function rMembers(){
       else setup=el('span',{class:'money',text:kd(n(m.paid))});
       let mon=m.noMonthly&&!m.exempt?el('span',{class:'pill p-n',text:'معفي من الشهري'}):'—';
       if(!m.exempt&&!m.noMonthly&&monthly()){
-        const ms=m.months||{},paidDue=due.filter(x=>x in ms).length,nx=nextUnpaid(m);
-        mon=el('span',{class:'cell'},
+        const ms=m.months||{},paidDue=due.filter(x=>x in ms).length,nx=nextUnpaid(m),cur=curYM();
+        if(!canWrite)mon=cur<(data.settings.start||cur)?'—':(cur in ms?el('span',{class:'pill p-ok',text:'تم الدفع ✓'}):el('span',{class:'cell'},el('span',{class:'pill p-bad',text:'ما دفع'}),wa(m,'month',cur)));
+        else mon=el('span',{class:'cell'},
           due.length?el('span',{class:'pill '+(paidDue>=due.length?'p-ok':paidDue?'p-warn':'p-bad'),text:paidDue+'/'+due.length}):null,
           canWrite?el('button',{class:'btn slot','aria-label':'تسجيل دفعة شهر '+ymLabel(nx)+' ('+kd(perMonth(m))+' د.ك)',onclick:()=>payMonth(m,nx)},el('span',{class:'box'}),ymLabel(nx)):(!canWrite?wa(m,'month',nx):null));
       }
