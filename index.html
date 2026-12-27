@@ -627,7 +627,7 @@ const nextThu=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const thuLabel=k=>{const[y,m,dd]=k.split('-').map(Number);return 'الخميس '+dd+' '+MONTHS[m-1]};
 const allPeople=()=>{const ms=[...(rawMembers||data.members)].map(m=>({id:m.id,name:m.name}));const have=new Set(ms.map(m=>(m.name||'').trim()));
-  [...GROUPS.flat(),'عمر اليعقوب','عبدالعزيز اليعقوب'].forEach(nm=>{if(!have.has(nm.trim())){have.add(nm.trim());ms.push({id:'n'+toHex(nm),name:nm})}});
+  [...GROUPS.flat(),'عمر اليعقوب','عبدالعزيز اليعقوب','سالم الرشيد'].forEach(nm=>{if(!have.has(nm.trim())){have.add(nm.trim());ms.push({id:'n'+toHex(nm),name:nm})}});
   return ms.sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'))};
 const memName=id=>{const m=(rawMembers||data.members).find(x=>x.id===id);if(m)return m.name;if(/^n([0-9a-f]{2})+$/.test(id))return fromHex(id.slice(1))||'—';return'—'};
 const thuShare=t=>n(t.rent)+n(t.dinner)+n(t.other);
