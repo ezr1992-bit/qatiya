@@ -477,12 +477,12 @@ const KINDS={
 function attendBox(x,st){
   const att=arr(st.attendees),gs=arr(st.guests),total=att.length+gs.length,code=x.k.replace(/-/g,'');
   const people=allPeople();
-  const chip=(txt,onDel,guest)=>el('span',{class:'pill',style:'background:'+(guest?'#B8860B22':'var(--ok-bg)')+';color:var(--ink);font-size:15.5px;padding:5px 12px;display:inline-flex;gap:8px;align-items:center;white-space:normal'},txt,
+  const chip=(txt,onDel,guest)=>el('span',{class:'pill',style:'background:'+(guest?'#F6D9B8':'var(--ok-bg)')+';color:'+(guest?'#8A4A0F':'var(--ink)')+';font-size:14.5px;padding:4px 10px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap'},txt,
       canWrite?el('button',{type:'button',style:'border:none;background:none;cursor:pointer;color:var(--bad);font-size:18px;line-height:1;padding:0','aria-label':'حذف',onclick:onDel}):null);
   const fixChip=c=>{const b=c.querySelector('button');if(b)b.textContent='×';return c};
   const chips=total?el('div',{style:'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px'},
       att.map(id=>fixChip(chip('✓ '+memName(id),()=>saveDinner(x,{$remove:{attendees:[id]}})))),
-      gs.map((g,j)=>fixChip(chip('🌟 ضيف: '+g,()=>saveDinner(x,{$remove:{guests:[g]}}),true)))):el('div',{class:'sub',style:'margin-top:6px;font-size:15px'},'ما أحد سجّل حضور للحين.');
+      gs.map((g,j)=>fixChip(chip('⭐ '+g,()=>saveDinner(x,{$remove:{guests:[g]}}),true)))):el('div',{class:'sub',style:'margin-top:6px;font-size:15px'},'ما أحد سجّل حضور للحين.');
   const sel=el('select',{class:'input',style:'flex:1;min-width:150px;font-size:15.5px'},el('option',{value:''},canWrite?'إضافة حاضر…':'اختار اسمك…'),people.filter(m=>canWrite?!att.includes(m.id):true).map(m=>el('option',{value:m.id},m.name)));
   const gIn=el('input',{class:'input',type:'text',maxlength:'60',placeholder:canWrite?'اسم الضيف، مثال: أبو فهد':'معك ضيف؟ اكتب اسمه',style:'flex:1;min-width:140px;font-size:15.5px'});
   let row1,row2;
