@@ -818,7 +818,7 @@ function showNotice(t){const x=document.getElementById('notice');x.textContent=t
 const API=window.QATIYA_API;
 let adminKey='';try{adminKey=localStorage.getItem('qatiya_admin')||''}catch(e){}
 const cache={},subs=[];let lastLoad=0,lastSig='';
-/* Google Sheets turns ids like 2026-12-29 into dates, so dated docs are stored as d2026-12-29 and old date-ified rows are read back by their day */
+/* the id column is plain text in the sheet now; rows Google once turned into dates are still read back by their day */
 const DATED=['dinner','thursdays'];
 function dayKey(k){k=String(k);if(/^d\d{4}-\d{2}-\d{2}$/.test(k))return k.slice(1);if(/^\d{4}-\d{2}-\d{2}$/.test(k))return k;
   const t=Date.parse(k);if(isNaN(t))return k;const d=new Date(t+12*3600e3);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
@@ -827,12 +827,11 @@ function mergeDocs(a,b){const o={...a};for(const f in b){const x=o[f],y=b[f];
   else if(y&&typeof y==='object'&&x&&typeof x==='object')o[f]={...x,...y};
   else if(typeof y==='boolean')o[f]=!!x||y;else if(y!==''&&y!=null)o[f]=y}return o}
 function normDated(src){const fresh={},legacy={};for(const k in (src||{})){const dk=dayKey(k),v=src[k]||{};
-  if(/^d\d{4}-\d{2}-\d{2}$/.test(String(k)))fresh[dk]=v;else legacy[dk]=legacy[dk]?mergeDocs(legacy[dk],v):v}
+  if(/^d?\d{4}-\d{2}-\d{2}$/.test(String(k)))fresh[dk]=fresh[dk]?mergeDocs(fresh[dk],v):v;else legacy[dk]=legacy[dk]?mergeDocs(legacy[dk],v):v}
   return{...legacy,...fresh}}
 function setData(d){if(!d)return;const sig=JSON.stringify(d);lastLoad=Date.now();if(sig===lastSig)return;lastSig=sig;for(const k in d)cache[k]=DATED.includes(k)?normDated(d[k]):(d[k]||{});subs.forEach(f=>{try{f()}catch(e){console.error(e)}})}
 async function apiGet(params){const r=await fetch(API+'?'+new URLSearchParams(params));return r.json()}
 async function apiPost(body){
-  if(body&&DATED.includes(body.col)&&/^\d{4}-\d{2}-\d{2}$/.test(String(body.id)))body={...body,id:'d'+body.id};
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:adminKey})});
   const j=await r.json();if(!j.ok){const e=new Error(j.error||'error');e.code=j.code||'error';throw e}
   if(j.data){selfWrite=true;try{setData(j.data)}finally{selfWrite=false}}return j}
