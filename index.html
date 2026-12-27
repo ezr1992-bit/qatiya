@@ -79,6 +79,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 .tablebox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
 table{width:100%;border-collapse:collapse;min-width:560px}
+@media (max-width:560px){table{min-width:0}th,td{padding:8px 6px}td.idx,th:first-child{display:none}td .btn.slot,td .pill{font-size:12.5px}}
 th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-family:var(--display);font-weight:600;font-size:12.5px;color:var(--muted);background:var(--surface-2);white-space:nowrap}
 tbody tr:last-child td{border-bottom:none}
@@ -353,7 +354,10 @@ async function paySetup(m){
 }
 
 function wa(m,kind,x){
-  return el('button',{class:'btn pay',type:'button',onclick:()=>claim(m,kind,x)},kind==='setup'?'دفعت الإيجار ✓':kind==='special'?'دفعت العزيمة ✓':'دفعت '+ymLabel(x)+' ✓');
+  const mon=x?MONTHS[+String(x).split('-')[1]-1]:'';
+  const btn=el('button',{class:'btn slot',type:'button','aria-label':'اضغط إذا دفعت',onclick:()=>claim(m,kind,x)},el('span',{class:'box'}),kind==='setup'?'دفعت الإيجار':kind==='special'?'دفعت العزيمة':'دفعت '+mon);
+  if(kind==='setup'&&!n(m.paid))return el('span',{class:'cell'},el('span',{class:'pill p-bad',text:'ما دفع'}),btn);
+  return btn;
 }
 const claimLabel=c=>c.kind==='setup'?'الإيجار':c.kind==='special'?'العزيمة '+ymLabel(c.ym):c.kind==='thu'?'حصته من '+thuLabel(c.ym):'شهر '+ymLabel(c.ym);
 let claimBusy=false;
